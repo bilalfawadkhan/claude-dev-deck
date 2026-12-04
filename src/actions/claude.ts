@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { apply as applyHooks, isInstalled as hooksInstalled } from "../../hooks/install-hooks.mjs";
 import { claudeMonitor, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
-import { COLORS, type KeyImage } from "../lib/render";
+import { CLAUDE_COLORS as COLORS, type KeyImage, type Theme } from "../lib/render";
 import { formatCount, formatDuration, formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
 
@@ -60,6 +60,7 @@ function setupView(): KeyImage {
 
 /** Base for Claude keys: subscribes to the monitor while any key is visible. */
 abstract class ClaudeKey<T extends FilterSettings> extends LiveAction<T> {
+	protected override theme: Theme = "claude";
 	private listener = () => this.refreshAll();
 	private ticker?: NodeJS.Timeout;
 
@@ -174,7 +175,7 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 				const windowSize = Number(s.contextWindow) || 200_000;
 				const used = usage?.contextTokens ?? 0;
 				const pct = Math.min(999, Math.round((used / windowSize) * 100));
-				const accent = pct >= 90 ? COLORS.error : pct >= 70 ? COLORS.waiting : COLORS.idle;
+				const accent = pct >= 90 ? COLORS.error : pct >= 70 ? COLORS.waiting : COLORS.usage;
 				return { accent, glyph: `${pct}%`, title: "Context", subtitle: `${formatCount(used)}/${formatCount(windowSize)}` };
 			}
 			case "tokens": {
@@ -182,17 +183,17 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 					? usage.inputTokens + usage.outputTokens + usage.cacheReadTokens + usage.cacheWriteTokens
 					: 0;
 				return {
-					accent: COLORS.working,
+					accent: COLORS.tokens,
 					glyph: formatCount(total),
 					title: "Tokens",
 					subtitle: usage ? `out ${formatCount(usage.outputTokens)}` : project,
 				};
 			}
 			case "tools":
-				return { accent: COLORS.compacting, glyph: String(session.toolCount ?? 0), title: "Tool calls", subtitle: project };
+				return { accent: COLORS.tools, glyph: String(session.toolCount ?? 0), title: "Tool calls", subtitle: project };
 			case "time":
 				return {
-					accent: COLORS.run,
+					accent: COLORS.time,
 					glyph: formatDuration(Date.now() - session.startedAt).replace(/ \d+s$/, ""),
 					title: "Session",
 					subtitle: project,

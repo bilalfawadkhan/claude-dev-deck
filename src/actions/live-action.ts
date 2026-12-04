@@ -7,7 +7,7 @@ import {
 } from "@elgato/streamdeck";
 import type { JsonObject } from "@elgato/utils";
 
-import { renderKey, type KeyImage } from "../lib/render";
+import { renderKey, type KeyImage, type Theme } from "../lib/render";
 
 /**
  * Base class for keys that redraw themselves from live data.
@@ -16,6 +16,8 @@ import { renderKey, type KeyImage } from "../lib/render";
  */
 export abstract class LiveAction<T extends JsonObject> extends SingletonAction<T> {
 	protected settingsById = new Map<string, T>();
+	/** Palette family for this action's keys. */
+	protected theme: Theme = "dev";
 	private lastImage = new Map<string, string>();
 
 	/** What a key should look like right now. */
@@ -54,7 +56,7 @@ export abstract class LiveAction<T extends JsonObject> extends SingletonAction<T
 	}
 
 	protected async draw(action: KeyAction<T>): Promise<void> {
-		const image = renderKey(this.view(action.id, this.settings(action.id)));
+		const image = renderKey({ theme: this.theme, ...this.view(action.id, this.settings(action.id)) });
 		if (this.lastImage.get(action.id) === image) return;
 		this.lastImage.set(action.id, image);
 		await action.setTitle("");

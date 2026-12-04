@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e-harness.mjs",
+    "images": "node scripts/make-images.mjs",
     "hooks:install": "node hooks/install.mjs",
     "hooks:uninstall": "node hooks/install.mjs --uninstall",
     "pack": "npm run build && streamdeck validate dev.antigravity.devdeck.sdPlugin && streamdeck pack dev.antigravity.devdeck.sdPlugin --output dist --force"
