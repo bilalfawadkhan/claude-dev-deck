@@ -1,0 +1,25 @@
+import streamDeck from "@elgato/streamdeck";
+
+import { ClaudeOverviewAction, ClaudeStatusAction, ClaudeUsageAction } from "./actions/claude";
+import { GitAction } from "./actions/git";
+import { PackageScriptAction } from "./actions/package-script";
+import { RunCommandAction } from "./actions/run-command";
+
+streamDeck.logger.setLevel("info");
+
+const commandActions = [new RunCommandAction(), new PackageScriptAction(), new GitAction()];
+for (const a of commandActions) streamDeck.actions.registerAction(a);
+
+streamDeck.actions.registerAction(new ClaudeStatusAction());
+streamDeck.actions.registerAction(new ClaudeUsageAction());
+streamDeck.actions.registerAction(new ClaudeOverviewAction());
+
+// Don't leave dev servers running if Stream Deck quits or restarts the plugin.
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+	process.on(sig, () => {
+		for (const a of commandActions) a.stopAll();
+		process.exit(0);
+	});
+}
+
+streamDeck.connect();

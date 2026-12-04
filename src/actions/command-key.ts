@@ -1,0 +1,169 @@
+import streamDeck, { type KeyDownEvent } from "@elgato/streamdeck";
+import type { JsonObject } from "@elgato/utils";
+import type { ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { COLORS, type KeyImage } from "../lib/render";
+import { formatDuration, formatElapsed, killTree, startCommand } from "../lib/shell";
+import { LiveAction } from "./live-action";
+
+export type CommandSpec = {
+	command: string;
+	cwd?: string;
+	label: string;
+	glyph: string;
+	accent: string;
+	/** Long-running (dev server, watch): press starts, press again stops. */
+	toggle?: boolean;
+	/** Skip the OK face after success (the live idle face already shows the result). */
+	quietSuccess?: boolean;
+	/** Give up after this long (ignored for toggle commands). */
+	timeoutMs?: number;
+};
+
+type RunState = {
+	child?: ChildProcess;
+	startedAt?: number;
+	stopping?: boolean;
+	result?: { ok: boolean; code: number | null; ms: number; at: number; stopped?: boolean };
+};
+
+const RESULT_OK_MS = 10_000;
+const RESULT_FAIL_MS = 60_000;
+
+/** Where the last output of each key is written, so you can open it after a failure. */
+export const LOG_DIR = path.join(os.tmpdir(), "antigravity-dev-deck");
+
+/**
+ * A key that runs a shell command on press and shows live progress and the result.
+ * Subclasses turn their settings into a CommandSpec.
+ */
+export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
+	protected runs = new Map<string, RunState>();
+	private ticker?: NodeJS.Timeout;
+
+	protected abstract spec(settings: T): CommandSpec | undefined;
+
+	/** Extra live info for the idle key, e.g. git branch. */
+	protected idleSubtitle(_id: string, _settings: T): string | undefined {
+		return undefined;
+	}
+
+	/** Called after a run finishes (e.g. refresh git status). */
+	protected afterRun(_id: string, _settings: T): void {}
+
+	protected override view(id: string, settings: T): KeyImage {
+		const spec = this.spec(settings);
+		if (!spec) return { accent: COLORS.off, glyph: "?", title: "Set up", subtitle: "Open settings" };
+		const run = this.runs.get(id);
+		if (run?.child && run.startedAt) {
+			return {
+				accent: spec.accent,
+				glyph: spec.toggle ? "ON" : "…",
+				title: spec.label,
+				subtitle: spec.toggle ? `Stop · ${formatElapsed(Date.now() - run.startedAt)}` : formatElapsed(Date.now() - run.startedAt),
+				solid: spec.toggle,
+			};
+		}
+		const r = run?.result;
+		// Show the result for a while (failures longer), then go back to the live idle face.
+		if (r && !(r.ok && spec.quietSuccess) && Date.now() - r.at < (r.ok ? RESULT_OK_MS : RESULT_FAIL_MS)) {
+			if (r.stopped) return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle: "Stopped" };
+			return {
+				accent: r.ok ? COLORS.idle : COLORS.error,
+				glyph: r.ok ? "OK" : `E${r.code ?? "?"}`,
+				title: spec.label,
+				subtitle: formatDuration(r.ms),
+			};
+		}
+		return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle: this.idleSubtitle(id, settings) };
+	}
+
+	override async onKeyDown(ev: KeyDownEvent<T>): Promise<void> {
+		const id = ev.action.id;
+		this.settingsById.set(id, ev.payload.settings);
+		const spec = this.spec(ev.payload.settings);
+		if (!spec) {
+			await ev.action.showAlert();
+			return;
+		}
+		const run = this.runs.get(id) ?? {};
+		if (run.child) {
+			// Second press stops a running command (dev server, stuck test run...).
+			run.stopping = true;
+			killTree(run.child);
+			return;
+		}
+		this.start(id, spec, ev.payload.settings);
+	}
+
+	private start(id: string, spec: CommandSpec, settings: T): void {
+		const logFile = path.join(LOG_DIR, `${id}.log`);
+		fs.mkdirSync(LOG_DIR, { recursive: true });
+		const log = fs.createWriteStream(logFile);
+		log.write(`$ ${spec.command}\n# cwd: ${spec.cwd || "~"}\n# ${new Date().toISOString()}\n\n`);
+
+		const child = startCommand(spec.command, spec.cwd);
+		const state: RunState = { child, startedAt: Date.now() };
+		this.runs.set(id, state);
+		child.stdout?.pipe(log, { end: false });
+		child.stderr?.pipe(log, { end: false });
+		streamDeck.logger.info(`run [${spec.label}] ${spec.command} (log: ${logFile})`);
+
+		const timer =
+			!spec.toggle && spec.timeoutMs
+				? setTimeout(() => {
+						log.write(`\n# timed out after ${formatDuration(spec.timeoutMs!)}\n`);
+						killTree(child);
+					}, spec.timeoutMs)
+				: undefined;
+
+		let finished = false;
+		const finish = (code: number | null, signal?: NodeJS.Signals | null) => {
+			if (finished) return;
+			finished = true;
+			clearTimeout(timer);
+			const ms = Date.now() - (state.startedAt ?? Date.now());
+			const stopped = !!state.stopping;
+			log.end(`\n# exit ${code ?? signal} after ${formatDuration(ms)}\n`);
+			this.runs.set(id, { result: { ok: code === 0, code, ms, at: Date.now(), stopped } });
+			this.afterRun(id, settings);
+			this.refresh(id);
+			this.flash(id, code === 0 || !!stopped);
+		};
+		child.on("error", (err) => {
+			log.write(`\n# ${err}\n`);
+			finish(-1);
+		});
+		child.on("close", (code, signal) => finish(code, signal));
+
+		this.ensureTicker();
+		this.refresh(id);
+	}
+
+	private flash(id: string, ok: boolean): void {
+		for (const a of this.actions) {
+			if (a.id === id && a.isKey()) void (ok ? a.showOk() : a.showAlert());
+		}
+	}
+
+	/** Redraw once a second while something is running or a result is showing. */
+	private ensureTicker(): void {
+		if (this.ticker) return;
+		this.ticker = setInterval(() => {
+			const busy = [...this.runs.values()].some((r) => r.child || (r.result && Date.now() - r.result.at < RESULT_FAIL_MS + 1000));
+			this.refreshAll();
+			if (!busy) {
+				clearInterval(this.ticker);
+				this.ticker = undefined;
+			}
+		}, 1000);
+	}
+
+	/** Stops everything this action started (used on plugin shutdown). */
+	stopAll(): void {
+		for (const r of this.runs.values()) if (r.child) killTree(r.child);
+	}
+}

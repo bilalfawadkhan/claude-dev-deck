@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+	<head lang="en">
+		<title>Claude Code Status</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Project filter">
+			<sdpi-textfield setting="project" placeholder="optional, part of the folder path"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Claude hooks">
+			<button id="install" style="width:100%">Install / repair hooks</button>
+		</sdpi-item>
+		<p id="hooks-status" style="color:#9aa4b2;font-size:9pt;padding:0 12px">Live status comes from Claude Code hooks in ~/.claude/settings.json.</p>
+
+		<script>
+			const { streamDeckClient } = SDPIComponents;
+			const statusEl = document.getElementById("hooks-status");
+			streamDeckClient.sendToPropertyInspector.subscribe((ev) => {
+				const p = ev.payload || {};
+				if (p.event !== "hooksResult") return;
+				statusEl.textContent = p.message || (p.installed ? "Hooks are installed." : "Hooks are not installed yet. Press the button, then restart Claude Code.");
+			});
+			document.getElementById("install").addEventListener("click", () => {
+				statusEl.textContent = "Installing…";
+				streamDeckClient.send("sendToPlugin", { event: "installHooks" });
+			});
+			streamDeckClient.send("sendToPlugin", { event: "hooksStatus" });
+		</script>
+	</body>
+</html>
