@@ -6,12 +6,12 @@ A free, open source (MIT) Elgato Stream Deck plugin for developers. Put your eve
 
 ## Look
 
-Every key is a frosted glass card over soft glowing orbs and drifting particles, a nod to the anti-gravity name. The two families are easy to tell apart:
+Every key has a dark background. Its glyph floats above a frosted glass panel on a soft glow, a nod to the anti-gravity name, and the label and live details sit on the glass panel. The two families are easy to tell apart:
 
 - **Dev keys** (Git, Package Script, Run Command) use cool deep-space tones: indigo, violet, cyan and blue.
 - **Claude keys** (Status, Usage, Overview) use warm tones: espresso, coral, peach and amber.
 
-Keys that need you, or a running server, turn into tinted glass in their accent colour. The blur is made with gradients rather than SVG filters, so it looks the same on the device. `npm run images` regenerates the PNG artwork in `imgs/` from the same renderer the live keys use.
+When a key needs you, or a server is running, its glass panel fills with the accent colour while the background stays dark. The blur is made with gradients rather than SVG filters, so it looks the same on the device. `npm run images` regenerates the PNG artwork in `imgs/` from the same renderer the live keys use.
 
 ![Icons](docs/icons-preview.png)
 

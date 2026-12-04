@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { CLAUDE_COLORS, COLORS, glassBackground, renderKey } from "../src/lib/render.ts";
+import { CLAUDE_COLORS, COLORS, darkBackground, glassPanel, renderKey } from "../src/lib/render.ts";
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -26,13 +26,14 @@ const keys = {
 };
 
 // Marketplace icon: a glass tile with an "A" that floats above its shadow, dev and Claude light.
-const marketplace = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">${glassBackground(COLORS.run, "dev")}
+const marketplace = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">${darkBackground("#22d3ee", "dev", false, 60)}
 <defs><radialGradient id="warm" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f2a65a" stop-opacity="0.75"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient></defs>
-<circle cx="110" cy="108" r="42" fill="url(#warm)"/>
-<ellipse cx="72" cy="118" rx="30" ry="5" fill="#000000" opacity="0.35"/>
-<path d="M44 98 L72 36 L100 98" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M56 76 H88" stroke="#f2a65a" stroke-width="9" stroke-linecap="round"/>
-<circle cx="72" cy="22" r="4" fill="#22d3ee"/></svg>`;
+<circle cx="118" cy="112" r="40" fill="url(#warm)"/>
+${glassPanel(14, 104, 116, 30, "#22d3ee")}
+<text x="72" y="125" font-family="'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#f5f7ff" text-anchor="middle">DEV DECK</text>
+<path d="M46 90 L72 30 L98 90" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M57 70 H87" stroke="#f2a65a" stroke-width="9" stroke-linecap="round"/>
+<circle cx="72" cy="16" r="4" fill="#22d3ee"/></svg>`;
 
 const browser = await chromium.launch();
 async function png(svg, file, size) {
