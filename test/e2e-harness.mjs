@@ -50,6 +50,14 @@ const keys = [
   ["next-clean", "dev.antigravity.devdeck.next", { command: "clean" }],
   ["next-test", "dev.antigravity.devdeck.next", { command: "test" }],
   ["next-free-port", "dev.antigravity.devdeck.next", { command: "free-port", port: String(PORT) }],
+  ["agy-front", "dev.antigravity.devdeck.agy-shortcut", {}],
+  ["agy-newchat", "dev.antigravity.devdeck.agy-shortcut", { shortcut: "newChat" }],
+  ["agy-interrupt", "dev.antigravity.devdeck.agy-shortcut", { shortcut: "interrupt" }],
+  ["agy-custom", "dev.antigravity.devdeck.agy-shortcut", { shortcut: "chats", keys: "Ctrl+Shift+H" }],
+  ["claude-approve", "dev.antigravity.devdeck.claude-key", {}],
+  ["claude-compact", "dev.antigravity.devdeck.claude-key", { key: "compact" }],
+  ["claude-start", "dev.antigravity.devdeck.claude-key", { key: "start" }],
+  ["claude-prompt", "dev.antigravity.devdeck.claude-key", { key: "prompt", prompt: "Review the diff and list risks" }],
 ];
 const key = (name) => keys.find((k) => k[0] === name);
 let sock;
@@ -110,6 +118,9 @@ wss.on("connection", async (ws) => {
   agy("PostToolUse", { toolCall: { id: "t1", name: "run_command", args: {} } });
   agy("Stop", { terminationReason: "NO_TOOL_CALL", fullyIdle: true });
   await sleep(1500); snap("9-agy-done");
+  // Shortcut keys: sending is disabled here, so each press must say so on the key (never silently).
+  for (const n of ["agy-front", "agy-newchat", "claude-approve", "claude-compact", "claude-start", "claude-prompt"]) press(key(n));
+  await sleep(800); snap("10-shortcuts-pressed");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { ANTIGRAVITY_APP, shortcut, shortcutLabel } from "../lib/antigravity-shortcuts";
-import { openAccessibilitySettings, sendToApp, type SendResult } from "../lib/keystrokes";
+import { cdAndRun, explainPermissionOnce, noticeFor, sendToApp } from "../lib/keystrokes";
 import { detectManager, nextShellCommand, readScripts, TERMINAL_COMMANDS, type Manager, type NextCommand } from "../lib/next-commands";
 import { freePort, isListening } from "../lib/port";
 import { COLORS, type KeyImage } from "../lib/render";
@@ -64,22 +64,6 @@ function openUrl(url: string): void {
 	else execFile("xdg-open", [url], () => {});
 }
 
-/** What the user should do after a failed keystroke send, in a few words for the key. */
-function noticeFor(r: Exclude<SendResult, { ok: true }>): string {
-	switch (r.reason) {
-		case "permission":
-			return "Allow access";
-		case "not-running":
-			return "Open Antigravity";
-		case "no-focus":
-			return "Click Antigravity";
-		case "disabled":
-			return "Keys disabled";
-		default:
-			return "Send failed";
-	}
-}
-
 /**
  * Next.js 16 commands for the project (SPEC.md section 4, Next.js Dev page).
  *
@@ -98,7 +82,6 @@ export class NextAction extends CommandKey<Settings> {
 	private launched = new Map<number, { command: NextCommand; at: number }>();
 	private notices = new Map<string, { text: string; at: number }>();
 	private portPoll?: NodeJS.Timeout;
-	private askedForAccess = false;
 
 	protected spec(s: Settings, dir: string | undefined): CommandSpec | undefined {
 		const cmd = commandOf(s);
@@ -227,11 +210,9 @@ export class NextAction extends CommandKey<Settings> {
 		const command = nextShellCommand(cmd, managerFor(s, dir), dir ? readScripts(dir) : {}, port);
 		if (!command) return void (await ev.action.showAlert());
 		// Antigravity's terminal opens in the workspace, but cd anyway in case another folder is active.
-		// PowerShell (the Windows default) and POSIX shells both accept `;` as a separator.
-		const quoted = dir ? `'${dir.replace(/'/g, process.platform === "win32" ? "''" : "'\\''")}'` : "";
-		const line = dir ? `cd ${quoted}${process.platform === "win32" ? ";" : " &&"} ${command}` : command;
+		const line = cdAndRun(dir, command);
 		const result = await sendToApp(ANTIGRAVITY_APP, [
-			{ chord: shortcut("newTerminal") },
+			{ chord: shortcut("newTerminal")! },
 			{ delayMs: 800 },
 			{ text: line },
 			{ chord: { key: "enter" } },
@@ -242,12 +223,9 @@ export class NextAction extends CommandKey<Settings> {
 			this.notices.delete(ev.action.id);
 		} else {
 			streamDeck.logger.warn(`[${cmd}] could not type into Antigravity: ${result.message}`);
-			this.notices.set(ev.action.id, { text: noticeFor(result), at: Date.now() });
-			if (result.reason === "permission" && !this.askedForAccess) {
-				// Explain on first use: open the pane where the user can allow Stream Deck.
-				this.askedForAccess = true;
-				openAccessibilitySettings();
-			}
+			this.notices.set(ev.action.id, { text: noticeFor(result, "Antigravity"), at: Date.now() });
+			// Explain on first use: open the pane where the user can allow Stream Deck.
+			explainPermissionOnce(result);
 			await ev.action.showAlert();
 		}
 		this.ensureTicker();

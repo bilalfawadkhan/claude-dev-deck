@@ -31,6 +31,8 @@ const keys = {
 	next: { kind: "toggle", on: false, accent: COLORS.npm, title: "next dev", subtitle: ":3000" },
 	"agy-status": { theme: "antigravity", kind: "status", state: "working", title: "Antigravity", subtitle: "status" },
 	"agy-needyou": { theme: "antigravity", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
+	"agy-shortcut": { theme: "antigravity", kind: "shortcut", icon: "front", title: "Antigravity", subtitle: "bring to front" },
+	"claude-key": { theme: "claude", kind: "shortcut", icon: "check", title: "Approve", subtitle: "Enter" },
 	"claude-status": { theme: "claude", kind: "status", state: "working", title: "Claude", subtitle: "status" },
 	"claude-usage": { theme: "claude", kind: "gauge", percent: 42, title: "Context", subtitle: "84k / 200k" },
 	"claude-overview": { theme: "claude", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },

@@ -13,7 +13,8 @@
  *
  * Plain erasable TypeScript with only Node imports, so tests can import it directly.
  */
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 export type Mod = "ctrl" | "shift" | "alt" | "cmd";
@@ -176,4 +177,67 @@ export async function sendToApp(app: AppTarget, steps: Step[]): Promise<SendResu
 export function openAccessibilitySettings(): void {
 	if (process.platform !== "darwin") return;
 	execFile("/usr/bin/open", ["x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"], () => {});
+}
+
+/** What the user should do after a failed send, in a few words for the key. */
+export function noticeFor(r: Exclude<SendResult, { ok: true }>, appName: string): string {
+	switch (r.reason) {
+		case "permission":
+			return "Allow access";
+		case "not-running":
+			return `Open ${appName}`;
+		case "no-focus":
+			return `Click ${appName}`;
+		case "disabled":
+			return "Keys disabled";
+		case "unsupported":
+			return "Not supported";
+		default:
+			return "Send failed";
+	}
+}
+
+let askedForAccess = false;
+
+/**
+ * First time a send fails for lack of Accessibility permission (macOS), opens the settings
+ * pane where the user can allow Stream Deck. Only once per plugin run, so it never nags.
+ * Returns true when it opened the pane.
+ */
+export function explainPermissionOnce(r: SendResult): boolean {
+	if (r.ok || r.reason !== "permission" || askedForAccess) return false;
+	askedForAccess = true;
+	openAccessibilitySettings();
+	return true;
+}
+
+/**
+ * Starts an app that is not running. macOS: `open -a`. Windows: the per-user install folder
+ * that Electron apps use (%LOCALAPPDATA%\Programs\<name>\<name>.exe), if it exists.
+ * Resolves true when a launch was started.
+ */
+export async function launchApp(app: AppTarget): Promise<boolean> {
+	if (process.env.DEV_DECK_NO_KEYSTROKES) return false;
+	if (process.platform === "darwin") return (await exec("/usr/bin/open", ["-a", app.mac])).code === 0;
+	if (process.platform === "win32") {
+		const candidates = [
+			process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs", app.win, `${app.win}.exe`),
+			process.env.ProgramFiles && path.join(process.env.ProgramFiles, app.win, `${app.win}.exe`),
+		].filter((p): p is string => !!p && existsSync(p));
+		if (!candidates.length) return false;
+		spawn(candidates[0], [], { detached: true, stdio: "ignore", windowsHide: false }).unref();
+		return true;
+	}
+	return false;
+}
+
+/**
+ * A line that changes to `dir` and runs `command`, for typing into a new terminal.
+ * Single quotes work in PowerShell (the Windows default) and POSIX shells; `;` separates
+ * commands in PowerShell, `&&` stops a POSIX shell if the folder is gone.
+ */
+export function cdAndRun(dir: string | undefined, command: string, os: "mac" | "win" = process.platform === "darwin" ? "mac" : "win"): string {
+	if (!dir) return command;
+	const quoted = `'${dir.replace(/'/g, os === "win" ? "''" : "'\\''")}'`;
+	return `cd ${quoted}${os === "win" ? ";" : " &&"} ${command}`;
 }

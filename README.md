@@ -25,6 +25,10 @@ When a key needs you, or a server is running, its glass panel fills with the acc
 | **Claude Code Status** | `WORK` / `WAIT` / `IDLE` / `ERR`, the project, what it is doing now (e.g. `2m cart.ts`, `Approve Bash`) and a badge with the session count. Turns solid amber when Claude needs you | Cycles through sessions |
 | **Claude Code Usage** | Context window used (%), total tokens, tool calls or session time | Cycles the metric |
 | **Claude Code Overview** | Number of sessions and how many are working. Solid amber with "Need you" when any session waits for approval or input | Refresh |
+| **Next.js** | Command, port or project, live timer, result. `next dev` / `next start` show on while the port answers | `next dev` and `next start` open a new terminal in Antigravity and type the command (press again to stop the server). Build, typecheck, lint, test, install, clean `.next`, open the site, free the port and bundle analysis run in the background in the active project |
+| **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Cycles conversations / refresh |
+| **Antigravity Shortcut** | The shortcut's icon and the keys it presses | Brings Antigravity to the front (starting it if needed), then presses: new chat, agent panel, chats, previous / next chat, review artifacts, approve all, interrupt, model, Editor / Agent Manager or new terminal |
+| **Claude Code Key** | The key's icon and what it sends | In the terminal running Claude Code (Antigravity, Terminal, iTerm, VS Code or any app): approve (Enter), interrupt (Esc), mode (Shift+Tab), `/compact`, `/clear`, `/model`, `/usage` or a saved prompt. Start Claude and Resume open a new terminal in the active project and run `claude` / `claude --resume` |
 
 Every Claude key has an optional **Project filter** (part of the folder path), so you can give each repo its own key.
 
@@ -60,6 +64,16 @@ Some Antigravity versions skip the stop or tool-finished events (reported for ID
 Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `antigravity-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
 
 The installer needs Node.js. It looks up `node` (on macOS, the absolute path from your login shell, because apps started from the Dock get a minimal PATH), runs the hook once with it, and changes nothing if that fails. If you later move or remove that Node.js (for example by switching versions with nvm), press **Install / repair hooks** again.
+
+## Keys that press keys in other apps
+
+The Antigravity Shortcut, Claude Code Key and `next dev` / `next start` keys bring an app to the front and press keys in it.
+
+- **macOS:** this needs Accessibility permission for Stream Deck: System Settings, Privacy & Security, Accessibility, turn on **Elgato Stream Deck**. Until then the key shows **Allow access**, and the first time it also opens that page.
+- **Windows:** Windows sometimes refuses to let a background app take focus. The key then shows **Click Antigravity**: click the window once and press again.
+- A key never fails silently: it shows what to do for 15 seconds, and Stream Deck shows its alert triangle.
+
+All Antigravity shortcuts are in one table, `src/lib/antigravity-shortcuts.ts`, with where each one comes from. New chat (Cmd/Ctrl+N), chats (Cmd/Ctrl+K), previous / next chat (Opt/Alt+↑/↓) and Editor / Agent Manager (Cmd/Ctrl+E) are from Antigravity's docs. Review artifacts, approve all, interrupt, model and new terminal are not documented, so they are guesses. If one does the wrong thing, type the right keys in the key's **Custom keys** setting (for example `Cmd+Shift+L`).
 
 ## Requirements
 
