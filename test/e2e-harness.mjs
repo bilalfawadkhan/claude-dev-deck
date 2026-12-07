@@ -8,6 +8,7 @@ import path from "node:path";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { LAYOUTS, PAGE_IDS } from "../src/lib/profiles.ts";
 const root = fileURLToPath(new URL("..", import.meta.url)).replace(/[\\/]$/, "");
 const require = createRequire(root + "/package.json");
 const { WebSocketServer } = require("ws");
@@ -58,6 +59,8 @@ const keys = [
   ["claude-compact", "dev.antigravity.devdeck.claude-key", { key: "compact" }],
   ["claude-start", "dev.antigravity.devdeck.claude-key", { key: "start" }],
   ["claude-prompt", "dev.antigravity.devdeck.claude-key", { key: "prompt", prompt: "Review the diff and list risks" }],
+  ["more-agy", "dev.antigravity.devdeck.page", { page: "antigravity" }],
+  ["back", "dev.antigravity.devdeck.back", { from: "claude" }],
 ];
 const key = (name) => keys.find((k) => k[0] === name);
 let sock;
@@ -70,7 +73,7 @@ const hook = (ev) => execFileSync("node", [root + "/hooks/claude-hook.mjs"], { i
 
 wss.on("connection", async (ws) => {
   sock = ws;
-  ws.on("message", (m) => { const o = JSON.parse(m); events.push(o.event); if (o.event === "setImage") images[o.context] = o.payload.image; if (["showOk","showAlert"].includes(o.event)) console.log(o.event, o.context); });
+  ws.on("message", (m) => { const o = JSON.parse(m); events.push(o.event); if (o.event === "setImage") images[o.context] = o.payload.image; if (["showOk","showAlert"].includes(o.event)) console.log(o.event, o.context); if (o.event === "switchToProfile") console.log("switchToProfile", o.payload?.profile); });
   await sleep(300);
   keys.forEach(appear);
   await sleep(2500); snap("1-initial-no-hooks");
@@ -121,6 +124,11 @@ wss.on("connection", async (ws) => {
   // Shortcut keys: sending is disabled here, so each press must say so on the key (never silently).
   for (const n of ["agy-front", "agy-newchat", "claude-approve", "claude-compact", "claude-start", "claude-prompt"]) press(key(n));
   await sleep(800); snap("10-shortcuts-pressed");
+  // Show more and Back switch between the bundled profiles.
+  press(key("more-agy")); press(key("back"));
+  // Every page of every bundled profile, with the settings the profile gives each key.
+  for (const id of PAGE_IDS) LAYOUTS[id].forEach((row, r) => row.forEach((k, c) => appear([`p-${id}-${c}-${r}`, k.action, k.action.endsWith(".back") ? { from: id } : (k.settings ?? {})], r * 5 + c)));
+  await sleep(2500); snap("11-profiles");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });

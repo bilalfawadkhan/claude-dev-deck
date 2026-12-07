@@ -124,6 +124,22 @@
 			]
 		},
 		{
+			"Name": "Antigravity Quota",
+			"UUID": "dev.antigravity.devdeck.agy-quota",
+			"Icon": "imgs/actions/agy-quota-icon",
+			"Tooltip": "Antigravity quota gauge. Antigravity does not expose its quota yet, so it shows ?.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/agy-quota-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
 			"Name": "Claude Code Status",
 			"UUID": "dev.antigravity.devdeck.claude-status",
 			"Icon": "imgs/actions/claude-status-icon",
@@ -190,6 +206,40 @@
 					"ShowTitle": false
 				}
 			]
+		},
+		{
+			"Name": "Show More",
+			"UUID": "dev.antigravity.devdeck.page",
+			"Icon": "imgs/actions/page-icon",
+			"Tooltip": "Opens the Antigravity, Claude Code or Next.js Dev page of the Dev Deck.",
+			"PropertyInspectorPath": "ui/page.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/page-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Back",
+			"UUID": "dev.antigravity.devdeck.back",
+			"Icon": "imgs/actions/back-icon",
+			"Tooltip": "Returns to the Dev Deck Overview.",
+			"PropertyInspectorPath": "ui/back.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/back-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
 		}
 	],
 	"Category": "Antigravity Dev Deck",
@@ -215,5 +265,31 @@
 		"Version": "24",
 		"Debug": "enabled"
 	},
-	"UUID": "dev.antigravity.devdeck"
+	"UUID": "dev.antigravity.devdeck",
+	"Profiles": [
+		{
+			"Name": "Dev Deck Overview",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": false
+		},
+		{
+			"Name": "Dev Deck Antigravity",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "Dev Deck Claude Code",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "Dev Deck Next.js",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": true
+		}
+	]
 }

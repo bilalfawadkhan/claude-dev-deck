@@ -12,9 +12,10 @@
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e-harness.mjs",
     "images": "node scripts/make-images.mjs",
+    "profiles": "node scripts/make-profiles.mjs",
     "hooks:install": "node hooks/install.mjs --all",
     "hooks:uninstall": "node hooks/install.mjs --all --uninstall",
-    "pack": "npm run build && streamdeck validate dev.antigravity.devdeck.sdPlugin && streamdeck pack dev.antigravity.devdeck.sdPlugin --output dist --force"
+    "pack": "npm run build && npm run profiles && streamdeck validate dev.antigravity.devdeck.sdPlugin && streamdeck pack dev.antigravity.devdeck.sdPlugin --output dist --force"
   },
   "devDependencies": {
     "@elgato/cli": "1.10.6",

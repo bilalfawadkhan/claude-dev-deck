@@ -152,7 +152,8 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 	}
 }
 
-type UsageMetric = "context" | "tokens" | "tools" | "time";
+/** "plan" is the plan limit gauge: it shows "?" until a reliable source exists (SPEC.md section 6). */
+type UsageMetric = "context" | "tokens" | "tools" | "time" | "plan";
 type UsageSettings = FilterSettings & { metric?: UsageMetric; contextWindow?: string };
 
 const METRICS: UsageMetric[] = ["context", "tokens", "tools", "time"];
@@ -169,6 +170,8 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 		if (this.needsSetup()) return setupView();
 		const session = filtered(s.project)[0];
 		const metric = this.metricOverride.get(id) ?? s.metric ?? "context";
+		// No reliable source for the plan limit yet, so say so instead of guessing.
+		if (metric === "plan") return { kind: "gauge", title: "Plan limit", subtitle: "not available" };
 		if (!session) {
 			return metric === "context"
 				? { kind: "gauge", title: "Context", subtitle: "No session" }
@@ -214,6 +217,7 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 
 	override async onKeyDown(ev: KeyDownEvent<UsageSettings>): Promise<void> {
 		if (await this.setupPress(ev)) return;
+		if (ev.payload.settings.metric === "plan") return;
 		const now = this.metricOverride.get(ev.action.id) ?? ev.payload.settings.metric ?? "context";
 		this.metricOverride.set(ev.action.id, METRICS[(METRICS.indexOf(now) + 1) % METRICS.length]);
 		this.refresh(ev.action.id);
@@ -221,7 +225,7 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 }
 
 function metricLabel(m: UsageMetric): string {
-	return { context: "Context", tokens: "Tokens", tools: "Tool calls", time: "Session" }[m];
+	return { context: "Context", tokens: "Tokens", tools: "Tool calls", time: "Session", plan: "Plan limit" }[m];
 }
 
 /**

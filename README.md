@@ -28,6 +28,7 @@ When a key needs you, or a server is running, its glass panel fills with the acc
 | **Next.js** | Command, port or project, live timer, result. `next dev` / `next start` show on while the port answers | `next dev` and `next start` open a new terminal in Antigravity and type the command (press again to stop the server). Build, typecheck, lint, test, install, clean `.next`, open the site, free the port and bundle analysis run in the background in the active project |
 | **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Cycles conversations / refresh |
 | **Antigravity Shortcut** | The shortcut's icon and the keys it presses | Brings Antigravity to the front (starting it if needed), then presses: new chat, agent panel, chats, previous / next chat, review artifacts, approve all, interrupt, model, Editor / Agent Manager or new terminal |
+| **Show More** / **Back** | Folder or back arrow in the page's colours | Opens the Antigravity, Claude Code or Next.js page, or returns to the Overview |
 | **Claude Code Key** | The key's icon and what it sends | In the terminal running Claude Code (Antigravity, Terminal, iTerm, VS Code or any app): approve (Enter), interrupt (Esc), mode (Shift+Tab), `/compact`, `/clear`, `/model`, `/usage` or a saved prompt. Start Claude and Resume open a new terminal in the active project and run `claude` / `claude --resume` |
 
 Every Claude key has an optional **Project filter** (part of the folder path), so you can give each repo its own key.
@@ -64,6 +65,14 @@ Some Antigravity versions skip the stop or tool-finished events (reported for ID
 Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `antigravity-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
 
 The installer needs Node.js. It looks up `node` (on macOS, the absolute path from your login shell, because apps started from the Dock get a minimal PATH), runs the hook once with it, and changes nothing if that fails. If you later move or remove that Node.js (for example by switching versions with nvm), press **Install / repair hooks** again.
+
+## Profiles
+
+The plugin comes with four ready-made profiles for the 15-key Stream Deck: **Dev Deck Overview** (Antigravity, Claude Code and Dev rows) and one page each for **Antigravity**, **Claude Code** and **Next.js**. Stream Deck offers to install them with the plugin. The last key of each Overview row (**Show more**) opens that page, and **Back** on each page returns to the Overview. You can rearrange the keys like any profile.
+
+The profile files are generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
+
+The **Plan limit** and **Antigravity Quota** gauges show **?** for now: neither Claude Code nor Antigravity gives the plugin a reliable number yet, and the keys don't guess.
 
 ## Keys that press keys in other apps
 
