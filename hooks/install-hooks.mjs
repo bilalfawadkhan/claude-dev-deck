@@ -60,7 +60,8 @@ export function withoutOurHooks(settings) {
 export function withOurHooks(settings, hookPath) {
 	const out = withoutOurHooks(settings);
 	out.hooks ??= {};
-	const command = `node "${hookPath}"`;
+	// Forward slashes so the command contains HOOK_MARKER on Windows too (node accepts them).
+	const command = `node "${hookPath.replace(/\\/g, "/")}"`;
 	for (const event of HOOK_EVENTS) {
 		out.hooks[event] ??= [];
 		out.hooks[event].push({ hooks: [{ type: "command", command, timeout: 5 }] });

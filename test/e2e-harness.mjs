@@ -7,7 +7,8 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { createRequire } from "node:module";
-const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("..", import.meta.url)).replace(/[\\/]$/, "");
 const require = createRequire(root + "/package.json");
 const { WebSocketServer } = require("ws");
 
@@ -16,7 +17,7 @@ fs.rmSync(work, { recursive: true, force: true });
 const home = path.join(work, "home"), stateDir = path.join(work, "state"), repo = path.join(work, "shop-api");
 fs.mkdirSync(home, { recursive: true }); fs.mkdirSync(repo, { recursive: true });
 // A git repo with one commit and one changed file, plus a package.json with a test script.
-execFileSync("bash", ["-c", `cd ${repo} && git init -q -b main && git -c user.email=a@b -c user.name=t commit -q --allow-empty -m init && echo '{"scripts":{"test":"node -e \\"setTimeout(()=>process.exit(0),1500)\\"","lint":"exit 3"}}' > package.json`]);
+execFileSync("bash", ["-c", `git init -q -b main && git -c user.email=a@b -c user.name=t commit -q --allow-empty -m init && echo '{"scripts":{"test":"node -e \\"setTimeout(()=>process.exit(0),1500)\\"","lint":"exit 3"}}' > package.json`], { cwd: repo });
 
 const images = {}; const events = [];
 const wss = new WebSocketServer({ port: 28197 });
@@ -72,5 +73,5 @@ wss.on("connection", async (ws) => {
 });
 
 const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.0.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
-const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, DEV_DECK_STATE_DIR: stateDir, SHELL: "/bin/bash" }, stdio: ["ignore", "inherit", "inherit"] });
+const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, SHELL: "/bin/bash" }, stdio: ["ignore", "inherit", "inherit"] });
 setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 30000);
