@@ -1,55 +1,106 @@
 // Regenerates the static PNG artwork (default key faces and the marketplace icon) from the
-// same glass renderer the live keys use. Needs Playwright with Chromium.
+// same B1 renderer the live keys use, and writes test/out/key-gallery.png with every key kind
+// for a visual check. Needs Playwright (or playwright-core) with a Chromium browser.
 //   node scripts/make-images.mjs
+// Set PLAYWRIGHT_CHANNEL=msedge or chrome to use an installed browser instead of Playwright's.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { CLAUDE_COLORS, COLORS, darkBackground, glassPanel, renderKey } from "../src/lib/render.ts";
+import { AMBER, COLORS, CLAUDE_COLORS, FAMILY_ACCENT, bezel, renderKeySvg } from "../src/lib/render.ts";
 
 const require = createRequire(import.meta.url);
-let chromium;
-try {
-	({ chromium } = require("playwright"));
-} catch {
-	({ chromium } = require(path.join(process.env.NODE_PATH ?? "", "playwright")));
+function load() {
+	for (const name of ["playwright", "playwright-core"]) {
+		for (const base of [undefined, process.env.NODE_PATH]) {
+			try {
+				return require(base ? path.join(base, name) : name);
+			} catch {}
+		}
+	}
+	throw new Error("Playwright not found. Install it, or set NODE_PATH to a folder that has it.");
 }
+const { chromium } = load();
 
 const out = "dev.antigravity.devdeck.sdPlugin/imgs";
 const keys = {
-	git: { accent: COLORS.git, glyph: "git", title: "Git" },
-	script: { accent: COLORS.npm, glyph: "npm", title: "Script" },
-	run: { accent: COLORS.run, glyph: ">_", title: "Command" },
-	"claude-status": { theme: "claude", accent: CLAUDE_COLORS.working, glyph: "CC", title: "Claude" },
-	"claude-usage": { theme: "claude", accent: CLAUDE_COLORS.usage, glyph: "%", title: "Usage" },
-	"claude-overview": { theme: "claude", accent: CLAUDE_COLORS.idle, glyph: "0", title: "Sessions" },
+	git: { accent: COLORS.git, glyph: "git", title: "Git", subtitle: "status" },
+	script: { accent: COLORS.npm, glyph: "npm", title: "Script", subtitle: "package.json" },
+	run: { accent: COLORS.run, glyph: ">_", title: "Command", subtitle: "run" },
+	"claude-status": { theme: "claude", kind: "status", state: "working", title: "Claude", subtitle: "status" },
+	"claude-usage": { theme: "claude", kind: "gauge", percent: 42, title: "Context", subtitle: "84k / 200k" },
+	"claude-overview": { theme: "claude", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
 };
 
-// Marketplace icon: a glass tile with an "A" that floats above its shadow, dev and Claude light.
-const marketplace = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">${darkBackground("#22d3ee", "dev", false, 60)}
-<defs><radialGradient id="warm" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f2a65a" stop-opacity="0.75"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient></defs>
-<circle cx="118" cy="112" r="40" fill="url(#warm)"/>
-${glassPanel(14, 104, 116, 30, "#22d3ee")}
-<text x="72" y="125" font-family="'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#f5f7ff" text-anchor="middle">DEV DECK</text>
-<path d="M46 90 L72 30 L98 90" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M57 70 H87" stroke="#f2a65a" stroke-width="9" stroke-linecap="round"/>
-<circle cx="72" cy="16" r="4" fill="#22d3ee"/></svg>`;
+// Marketplace icon: the B1 bezel with an "A" lifted off the screen, in Antigravity blue and Claude coral.
+const F = `font-family="'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif"`;
+const marketplace = bezel(
+	"antigravity",
+	FAMILY_ACCENT.antigravity,
+	`<defs><radialGradient id="mcoral" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${CLAUDE_COLORS.working}" stop-opacity=".55"/><stop offset="1" stop-color="${CLAUDE_COLORS.working}" stop-opacity="0"/></radialGradient></defs>
+<circle cx="72" cy="58" r="52" fill="url(#mhalo)"/><circle cx="104" cy="92" r="34" fill="url(#mcoral)"/>
+<path d="M48 86 L72 30 L96 86" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58 68 H86" stroke="${CLAUDE_COLORS.working}" stroke-width="8" stroke-linecap="round"/>
+<text x="72" y="118" ${F} font-weight="800" font-size="14" letter-spacing="2" fill="#ffffff" text-anchor="middle">DEV DECK</text>`,
+	{ halo: "mhalo", glass: "mglass", edge: "medge" },
+);
 
-const browser = await chromium.launch();
+// Every key kind in every family, for a visual check.
+const families = ["claude", "antigravity", "dev"];
+const gallery = [
+	["Live status", (t) => ["working", "waiting", "idle", "error", "off"].map((state) => ({ theme: t, kind: "status", state, title: "shop-api", subtitle: { working: "2m · cart.ts", waiting: "Approve Bash", idle: "4m ago", error: "hook error", off: "no session" }[state] }))],
+	["Shortcut / toggle", (t) => [
+		{ theme: t, kind: "shortcut", icon: "plus", title: "New chat", subtitle: "Cmd+N" },
+		{ theme: t, kind: "shortcut", icon: "stop", accent: "#ef5b4b", title: "Interrupt", subtitle: "Esc" },
+		{ theme: t, kind: "shortcut", icon: "front", title: "Antigravity", subtitle: "bring to front" },
+		{ theme: t, kind: "toggle", on: true, title: t === "claude" ? "Auto mode" : "Dev server", subtitle: "On · 12m" },
+		{ theme: t, kind: "toggle", on: false, title: t === "claude" ? "Auto mode" : "Dev server", subtitle: "Off" },
+	]],
+	["Gauge", (t) => [
+		{ theme: t, kind: "gauge", percent: 0, title: "Context", subtitle: "0 / 200k" },
+		{ theme: t, kind: "gauge", percent: 42, title: "Context", subtitle: "84k / 200k" },
+		{ theme: t, kind: "gauge", percent: 78, title: "Plan limit", subtitle: "resets 3h" },
+		{ theme: t, kind: "gauge", percent: 94, title: "Quota", subtitle: "resets 2h" },
+		{ theme: t, kind: "gauge", title: "Plan limit", subtitle: "unknown" },
+	]],
+	["Counter / folder / back", (t) => [
+		{ theme: t, kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
+		{ theme: t, kind: "counter", count: 2, title: "Need you", subtitle: "shop-api" },
+		{ theme: t, kind: "folder", title: "Show more", subtitle: { claude: "Claude Code", antigravity: "Antigravity", dev: "Next.js" }[t] },
+		{ theme: t, kind: "back" },
+		{ theme: t, accent: t === "dev" ? COLORS.git : AMBER, glyph: t === "dev" ? "git" : "WAIT", solid: t !== "dev", title: t === "dev" ? "main" : "Glyph", subtitle: t === "dev" ? "↑1 ●3" : "solid", badge: "3" },
+	]],
+];
+
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+const dataUrl = (svg) => `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;
 async function png(svg, file, size) {
 	const page = await browser.newPage({ viewport: { width: size, height: size } });
-	const src = svg.startsWith("data:") ? svg : `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;
-	await page.setContent(`<html><body style="margin:0"><img src="${src}" width="${size}" height="${size}"></body></html>`);
+	await page.setContent(`<html><body style="margin:0;background:#000"><img src="${dataUrl(svg)}" width="${size}" height="${size}"></body></html>`);
 	await page.screenshot({ path: file });
 	await page.close();
 }
 for (const [name, img] of Object.entries(keys)) {
-	const svg = renderKey(img);
+	const svg = renderKeySvg(img);
 	await png(svg, `${out}/actions/${name}-key.png`, 72);
 	await png(svg, `${out}/actions/${name}-key@2x.png`, 144);
 	fs.rmSync(`${out}/actions/${name}-key.svg`, { force: true });
 }
 await png(marketplace, `${out}/plugin/marketplace.png`, 288);
 await png(marketplace, `${out}/plugin/marketplace@2x.png`, 512);
+
+// Gallery: one block per family, one row per group, plus the default action icons at real size.
+const tile = (img, size = 120) => `<img width="${size}" height="${size}" style="border-radius:${size / 5}px" src="${dataUrl(renderKeySvg(img))}">`;
+let html = `<body style="margin:0;padding:24px;background:#1c1c1f;color:#e8e8ea;font:14px 'Segoe UI',Helvetica,sans-serif;width:${families.length * 680}px"><div style="display:flex;gap:40px">`;
+for (const t of families) {
+	html += `<div><div style="font-size:20px;font-weight:700;margin-bottom:10px">${t}</div>`;
+	for (const [name, make] of gallery) html += `<div style="opacity:.6;margin:8px 0 4px">${name}</div><div style="display:flex;gap:10px">${make(t).map((k) => tile(k)).join("")}</div>`;
+	html += `</div>`;
+}
+html += `</div><div style="opacity:.6;margin:18px 0 6px">Default action icons at real size (72px)</div><div style="display:flex;gap:10px">${Object.values(keys).map((k) => tile(k, 72)).join("")}</div></body>`;
+fs.mkdirSync("test/out", { recursive: true });
+const page = await browser.newPage({ viewport: { width: families.length * 680 + 48, height: 400 } });
+await page.setContent(html);
+await page.screenshot({ path: "test/out/key-gallery.png", fullPage: true });
 await browser.close();
-console.log("images written to", out);
+console.log("images written to", out, "and test/out/key-gallery.png");
