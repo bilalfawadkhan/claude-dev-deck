@@ -26,10 +26,10 @@ fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify({ scripts: {
 } }));
 fs.writeFileSync(path.join(repo, "server.js"), `require("http").createServer((q, r) => r.end("ok")).listen(${PORT});`);
 fs.mkdirSync(path.join(repo, ".next", "cache"), { recursive: true });
-// The active Antigravity project, as the Antigravity hook will write it (step 4). Next keys have no folder set.
+// Antigravity hook state. The conversation started in step 2 also makes `repo` the active
+// project, which the Next keys (no folder set) run in.
 const agyDir = path.join(work, "agy");
-fs.mkdirSync(agyDir, { recursive: true });
-fs.writeFileSync(path.join(agyDir, "c1.json"), JSON.stringify({ conversationId: "c1", workspacePaths: [repo], updatedAt: Date.now() }));
+const agy = (event, ev) => execFileSync("node", [root + "/hooks/antigravity-hook.mjs", event], { input: JSON.stringify({ conversationId: "c1", workspacePaths: [repo], cwd: repo, ...ev }), env: { ...process.env, DEV_DECK_AGY_STATE_DIR: agyDir } }).toString();
 
 const images = {}; const events = [];
 const wss = new WebSocketServer({ port: 28197 });
@@ -41,6 +41,8 @@ const keys = [
   ["claude-status", "dev.antigravity.devdeck.claude-status", {}],
   ["claude-usage", "dev.antigravity.devdeck.claude-usage", { metric: "context" }],
   ["claude-overview", "dev.antigravity.devdeck.claude-overview", {}],
+  ["agy-status", "dev.antigravity.devdeck.agy-status", {}],
+  ["agy-needyou", "dev.antigravity.devdeck.agy-needyou", {}],
   ["next-dev", "dev.antigravity.devdeck.next", { command: "dev", port: String(PORT) }],
   ["next-dev-bg", "dev.antigravity.devdeck.next", { command: "dev", runIn: "background", port: String(PORT) }],
   ["next-open", "dev.antigravity.devdeck.next", { command: "open", port: String(PORT) }],
@@ -65,7 +67,9 @@ wss.on("connection", async (ws) => {
   keys.forEach(appear);
   await sleep(2500); snap("1-initial-no-hooks");
   // Press a Claude key with no hooks: should install hooks into the fake HOME.
-  press(keys[4]); await sleep(800);
+  press(keys[4]); press(key("agy-status")); await sleep(1500);
+  const agyHooks = path.join(home, ".gemini/config/hooks.json");
+  console.log("antigravity hooks installed:", fs.existsSync(agyHooks) && fs.readFileSync(agyHooks, "utf8").includes("streamdeck/antigravity-hook.mjs"));
   console.log("hooks installed:", fs.readFileSync(path.join(home, ".claude/settings.json"), "utf8").includes("streamdeck/claude-hook.mjs"));
   // Fake a Claude session with a transcript.
   const tr = path.join(work, "t.jsonl");
@@ -76,6 +80,7 @@ wss.on("connection", async (ws) => {
   ].join("\n") + "\n");
   const b = { session_id: "s1", cwd: repo, transcript_path: tr };
   hook({ ...b, hook_event_name: "SessionStart", source: "startup" });
+  agy("SessionStart", {}); agy("PreInvocation", { lastUserInput: "add a cart page" });
   hook({ ...b, hook_event_name: "UserPromptSubmit", prompt: "fix tests" });
   hook({ ...b, hook_event_name: "PreToolUse", tool_name: "Edit", tool_input: { file_path: repo + "/cart.ts" } });
   press(keys[1]); press(keys[2]); press(keys[3]);
@@ -99,6 +104,12 @@ wss.on("connection", async (ws) => {
   console.log(".next removed:", !fs.existsSync(path.join(repo, ".next")));
   press(key("next-free-port"));
   await sleep(3000); snap("7-next-port-freed");
+  // Antigravity: a tool call that does not finish within 3 s reads as "needs you".
+  console.log("PreToolUse answer:", agy("PreToolUse", { toolCall: { id: "t1", name: "run_command", args: { CommandLine: "rm -rf dist" } } }));
+  await sleep(4000); snap("8-agy-needs-you");
+  agy("PostToolUse", { toolCall: { id: "t1", name: "run_command", args: {} } });
+  agy("Stop", { terminationReason: "NO_TOOL_CALL", fullyIdle: true });
+  await sleep(1500); snap("9-agy-done");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });

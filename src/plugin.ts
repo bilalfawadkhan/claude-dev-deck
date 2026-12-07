@@ -1,5 +1,6 @@
 import streamDeck from "@elgato/streamdeck";
 
+import { AntigravityNeedYouAction, AntigravityStatusAction } from "./actions/antigravity";
 import { ClaudeOverviewAction, ClaudeStatusAction, ClaudeUsageAction } from "./actions/claude";
 import { GitAction } from "./actions/git";
 import { NextAction } from "./actions/nextjs";
@@ -11,6 +12,8 @@ streamDeck.logger.setLevel("info");
 const commandActions = [new RunCommandAction(), new PackageScriptAction(), new GitAction(), new NextAction()];
 for (const a of commandActions) streamDeck.actions.registerAction(a);
 
+streamDeck.actions.registerAction(new AntigravityStatusAction());
+streamDeck.actions.registerAction(new AntigravityNeedYouAction());
 streamDeck.actions.registerAction(new ClaudeStatusAction());
 streamDeck.actions.registerAction(new ClaudeUsageAction());
 streamDeck.actions.registerAction(new ClaudeOverviewAction());

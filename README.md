@@ -41,15 +41,31 @@ The hook never prints anything and always exits 0, so it cannot block or change 
 Either:
 
 - Press any Claude key while it shows **Setup**, or use **Install / repair hooks** in the key's settings, or
-- From this repo: `npm run hooks:install` (and `npm run hooks:uninstall` to remove).
+- From this repo: `npm run hooks:install` (and `npm run hooks:uninstall` to remove). This installs both the Claude Code and the Antigravity hooks; `node hooks/install.mjs --antigravity` does only Antigravity.
 
 This copies the hook script to `~/.claude/streamdeck/claude-hook.mjs` and adds one entry per event to `~/.claude/settings.json`. Your existing settings and hooks are kept, and a backup is saved as `settings.json.devdeck-backup`. Restart any open Claude Code sessions afterwards.
+
+## How live Antigravity status works
+
+Antigravity [hooks](https://antigravity.google/docs/hooks/) run `hooks/antigravity-hook.mjs` (no dependencies) on agent events: session start, invocation start and end, tool started and finished, and stop. It writes one small JSON file per conversation to `~/.gemini/streamdeck/sessions/`, which the plugin watches. The Antigravity desktop app, the IDE and the `agy` CLI all read the same hooks file.
+
+The hook only watches. For tool calls it always answers `allow`, which Antigravity defines as handing over to the next hook or the default policy, so your own approval settings still apply. It answers every event within 2 seconds and always exits 0, even on bad input.
+
+**"Needs you" is a guess.** Antigravity has no hook event for "waiting for your approval". The keys show **needs you** when a tool call has started and not finished after 3 seconds. A long-running command (a test run, a build) looks the same, so it can show "needs you" while the agent is just busy.
+
+Some Antigravity versions skip the stop or tool-finished events (reported for IDE 1.107 on Windows). So a conversation with no events for 5 minutes goes back to idle, and "needs you" clears after 15 minutes, instead of staying stuck.
+
+### Install the Antigravity hooks
+
+Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `antigravity-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
+
+The installer needs Node.js. It looks up `node` (on macOS, the absolute path from your login shell, because apps started from the Dock get a minimal PATH), runs the hook once with it, and changes nothing if that fails. If you later move or remove that Node.js (for example by switching versions with nvm), press **Install / repair hooks** again.
 
 ## Requirements
 
 - Stream Deck 7.1 or later, macOS 12+ or Windows 10+
 - Node.js 24 for development (Stream Deck ships its own Node runtime for the plugin)
-- `node` on your PATH for the Claude Code hook (Claude Code users already have it)
+- Node.js installed for the hooks: `node` on your PATH for the Claude Code hook (Claude Code users already have it), and found by the installer for the Antigravity hook
 
 ## Develop
 

@@ -39,11 +39,12 @@ const config = {
 		commonjs(),
 		!isWatching && terser(),
 		{
-			// Ship the Claude Code hook script inside the plugin so the "Install hooks" key can copy it.
+			// Ship the Claude Code and Antigravity hook scripts inside the plugin so the "Install hooks" keys can copy them.
 			name: "copy-claude-hook",
 			writeBundle() {
 				fs.mkdirSync(`${sdPlugin}/hooks`, { recursive: true });
 				fs.copyFileSync("hooks/claude-hook.mjs", `${sdPlugin}/hooks/claude-hook.mjs`);
+				fs.copyFileSync("hooks/antigravity-hook.mjs", `${sdPlugin}/hooks/antigravity-hook.mjs`);
 			}
 		},
 		{

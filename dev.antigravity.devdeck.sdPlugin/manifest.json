@@ -73,6 +73,40 @@
 			]
 		},
 		{
+			"Name": "Antigravity Status",
+			"UUID": "dev.antigravity.devdeck.agy-status",
+			"Icon": "imgs/actions/agy-status-icon",
+			"Tooltip": "Live Antigravity agent state: working, needs you, done or error, with what it is doing. Press to cycle conversations.",
+			"PropertyInspectorPath": "ui/antigravity.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/agy-status-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Antigravity Need You",
+			"UUID": "dev.antigravity.devdeck.agy-needyou",
+			"Icon": "imgs/actions/agy-needyou-icon",
+			"Tooltip": "How many Antigravity conversations need you right now. Turns amber above 0.",
+			"PropertyInspectorPath": "ui/antigravity.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/agy-needyou-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
 			"Name": "Claude Code Status",
 			"UUID": "dev.antigravity.devdeck.claude-status",
 			"Icon": "imgs/actions/claude-status-icon",
