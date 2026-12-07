@@ -1,17 +1,28 @@
 # Antigravity Dev Deck
 
-A free, open source (MIT) Elgato Stream Deck plugin for developers. Put your everyday commands on keys, and see what Claude Code is doing at a glance: which session is working, which one is waiting for you to approve something, and how full its context window is.
+A free, open source (MIT) Elgato Stream Deck plugin for developers. Put your everyday commands on keys, drive Antigravity and Claude Code from the deck, and see at a glance which agent is working, which one is waiting for you to approve something, and how full its context window is.
 
 ![Key previews](docs/key-preview.png)
 
+## Install
+
+1. Build the plugin with `npm install && npm run pack`, or download `dev.antigravity.devdeck.streamDeckPlugin` from a release.
+2. Double-click the file. Stream Deck asks to install the plugin, then offers the four **Dev Deck** profiles (see [Profiles](#profiles)).
+3. For live status, press a Claude Code or Antigravity status key while it shows **Setup** (or run `npm run hooks:install` from this repo). This installs the hooks; each installer merges into your settings and keeps a backup. Details in the two hook sections below.
+4. macOS only: when a key first presses keys in another app, allow **Elgato Stream Deck** under Privacy & Security, Accessibility.
+
+To remove it, uninstall the plugin under Stream Deck's Preferences, Plugins, and remove the hooks with `npm run hooks:uninstall` from this repo.
+
 ## Look
 
-Every key has a dark background. Its glyph floats above a frosted glass panel on a soft glow, a nod to the anti-gravity name, and the label and live details sit on the glass panel. The two families are easy to tell apart:
+Every key is black inside a frosted glass bezel with a neon ring (the "B1 glass bezel" theme in SPEC.md). The families are easy to tell apart by colour:
 
-- **Dev keys** (Git, Package Script, Run Command) use cool deep-space tones: indigo, violet, cyan and blue.
-- **Claude keys** (Status, Usage, Overview) use warm tones: espresso, coral, peach and amber.
+- **Antigravity keys:** logo blue, with a light blue glass edge.
+- **Claude Code keys:** coral.
+- **Dev keys** (Git, Next.js, Package Script, Run Command): a cool neutral accent.
+- **Needs you:** amber on every key, whichever family.
 
-When a key needs you, or a server is running, its glass panel fills with the accent colour while the background stays dark. The blur is made with gradients rather than SVG filters, so it looks the same on the device. `npm run images` regenerates the PNG artwork in `imgs/` from the same renderer the live keys use.
+Status keys show a spinner while an agent works, **!** when it needs you, and a check when it is done. Gauges are green under 70%, yellow to 89% and red from 90%. The art is drawn with gradients rather than SVG filters, so it looks the same on the device. `npm run images` regenerates the PNG artwork in `imgs/` from the same renderer the live keys use.
 
 ![Icons](docs/icons-preview.png)
 
