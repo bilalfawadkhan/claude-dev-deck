@@ -2,7 +2,8 @@
 // same B1 renderer the live keys use, and writes test/out/key-gallery.png with every key kind
 // for a visual check. Needs Playwright (or playwright-core) with a Chromium browser.
 //   node scripts/make-images.mjs
-// Set PLAYWRIGHT_CHANNEL=msedge or chrome to use an installed browser instead of Playwright's.
+// Uses Playwright's Chromium if installed, else an installed Chrome or Edge.
+// Set PLAYWRIGHT_CHANNEL=msedge or chrome to pick one.
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -72,7 +73,17 @@ const gallery = [
 	]],
 ];
 
-const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
+async function launch() {
+	const channels = process.env.PLAYWRIGHT_CHANNEL ? [process.env.PLAYWRIGHT_CHANNEL] : [undefined, "chrome", "msedge"];
+	for (const channel of channels) {
+		try {
+			return await chromium.launch({ channel });
+		} catch (err) {
+			if (channel === channels.at(-1)) throw err;
+		}
+	}
+}
+const browser = await launch();
 const dataUrl = (svg) => `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;
 async function png(svg, file, size) {
 	const page = await browser.newPage({ viewport: { width: size, height: size } });

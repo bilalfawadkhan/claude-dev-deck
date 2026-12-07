@@ -59,18 +59,20 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 		if (!spec) return { accent: COLORS.off, glyph: "?", title: "Set up", subtitle: "Open settings" };
 		const run = this.runs.get(id);
 		if (run?.child && run.startedAt) {
-			return {
-				accent: spec.accent,
-				glyph: spec.toggle ? "ON" : "…",
-				title: spec.label,
-				subtitle: spec.toggle ? `Stop · ${formatElapsed(Date.now() - run.startedAt)}` : formatElapsed(Date.now() - run.startedAt),
-				solid: spec.toggle,
-			};
+			const elapsed = formatElapsed(Date.now() - run.startedAt);
+			// Toggles (dev servers) show a lit switch; one-off commands spin with a live timer.
+			return spec.toggle
+				? { kind: "toggle", on: true, accent: spec.accent, title: spec.label, subtitle: `On · ${elapsed}` }
+				: { kind: "status", state: "working", accent: spec.accent, title: spec.label, subtitle: elapsed };
 		}
 		const r = run?.result;
 		// Show the result for a while (failures longer), then go back to the live idle face.
 		if (r && !(r.ok && spec.quietSuccess) && Date.now() - r.at < (r.ok ? RESULT_OK_MS : RESULT_FAIL_MS)) {
-			if (r.stopped) return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle: "Stopped" };
+			if (r.stopped) {
+				return spec.toggle
+					? { kind: "toggle", on: false, accent: spec.accent, title: spec.label, subtitle: "Stopped" }
+					: { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle: "Stopped" };
+			}
 			return {
 				accent: r.ok ? COLORS.idle : COLORS.error,
 				glyph: r.ok ? "OK" : `E${r.code ?? "?"}`,
@@ -78,7 +80,9 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 				subtitle: formatDuration(r.ms),
 			};
 		}
-		return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle: this.idleSubtitle(id, settings) };
+		const subtitle = this.idleSubtitle(id, settings);
+		if (spec.toggle) return { kind: "toggle", on: false, accent: spec.accent, title: spec.label, subtitle: subtitle ?? "Off" };
+		return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle };
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<T>): Promise<void> {

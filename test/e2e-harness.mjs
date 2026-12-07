@@ -68,6 +68,11 @@ wss.on("connection", async (ws) => {
   press(keys[3]); // stop the toggle server
   press(keys[5]); // usage -> tokens
   await sleep(800); snap("4-stopped-tokens");
+  // Both sessions finish: status shows the check, the counter drops to 0.
+  hook({ ...b, hook_event_name: "Stop" });
+  hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "Stop" });
+  press(keys[5]); press(keys[5]); press(keys[5]); // usage cycles back to the context gauge
+  await sleep(1500); snap("5-all-done");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });

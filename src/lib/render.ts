@@ -111,6 +111,8 @@ type Common = {
 	title?: string;
 	/** Smaller second line, in the accent colour. */
 	subtitle?: string;
+	/** Tiny badge text in the top right corner, e.g. a count. Glyph and status keys only. */
+	badge?: string;
 };
 
 /** Big glyph or short word, with a label underneath. Used by the dev command keys. */
@@ -120,8 +122,6 @@ export type GlyphKey = Common & {
 	glyph?: string;
 	/** Stronger glow and an accent-coloured frame, for "needs you" or errors. */
 	solid?: boolean;
-	/** Tiny badge text in the top right corner, e.g. a count. */
-	badge?: string;
 };
 /** Neon ring with a spinner, "!" or check. */
 export type StatusKey = Common & { kind: "status"; state: StatusState };
@@ -253,6 +253,11 @@ function stateIcon(state: StatusState, cx: number, cy: number, r: number, color:
 	return `<path d="M${cx - r * 0.45} ${cy} H${cx + r * 0.45}" stroke="${color}" stroke-width="${r * 0.22}" stroke-linecap="round"/>`;
 }
 
+function badge(text: string | undefined, color: string): string {
+	if (!text) return "";
+	return `<circle cx="116" cy="28" r="11" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="1.4"/><text x="116" y="32.5" ${FONT} font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">${esc(fit(text, 3))}</text>`;
+}
+
 const CHIP = `<rect x="44" y="24" width="56" height="56" rx="16" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".25"/>`;
 
 function drawStatus(k: StatusKey, family: Family, ids: Ids): string {
@@ -261,7 +266,7 @@ function drawStatus(k: StatusKey, family: Family, ids: Ids): string {
 	const ring =
 		`<circle cx="72" cy="52" r="30" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="11"/>` +
 		`<circle cx="72" cy="52" r="30" fill="none" stroke="${c}" stroke-width="3.5"${lit ? "" : ` stroke-opacity=".6"`}/>`;
-	return bezel(family, c, `${lit ? halo(ids, 52, 48) : ""}${ring}${stateIcon(k.state, 72, 52, 14, c)}${label(k.title, k.subtitle, c)}`, ids);
+	return bezel(family, c, `${lit ? halo(ids, 52, 48) : ""}${ring}${stateIcon(k.state, 72, 52, 14, c)}${label(k.title, k.subtitle, c)}${badge(k.badge, c)}`, ids);
 }
 
 function drawShortcut(k: ShortcutKey, family: Family, ids: Ids): string {
@@ -340,9 +345,7 @@ function drawGlyph(k: GlyphKey, family: Family, ids: Ids): string {
 		k.solid ? halo(ids, hasText ? 52 : 72, 34) : "",
 		glyph ? `<text x="72" y="${gy.toFixed(1)}" ${FONT} font-size="${size}" font-weight="800" fill="${c}" text-anchor="middle">${esc(glyph)}</text>` : "",
 		label(k.title, k.subtitle, c),
-		k.badge
-			? `<circle cx="116" cy="28" r="11" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.4"/><text x="116" y="32.5" ${FONT} font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">${esc(fit(k.badge, 3))}</text>`
-			: "",
+		badge(k.badge, c),
 	];
 	return bezel(family, c, parts.join(""), ids);
 }

@@ -5,19 +5,20 @@ import { fileURLToPath } from "node:url";
 
 import { apply as applyHooks, isInstalled as hooksInstalled } from "../../hooks/install-hooks.mjs";
 import { claudeMonitor, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
-import { CLAUDE_COLORS as COLORS, type KeyImage, type Theme } from "../lib/render";
+import { CLAUDE_COLORS as COLORS, type KeyImage, type StatusState, type Theme } from "../lib/render";
 import { formatCount, formatDuration, formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
 
 /** Path of the hook script shipped inside the .sdPlugin folder (copied there at build). */
 const HOOK_SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "claude-hook.mjs");
 
-const STATE_LOOK: Record<ClaudeState, { accent: string; glyph: string; solid?: boolean }> = {
-	working: { accent: COLORS.working, glyph: "WORK" },
-	waiting: { accent: COLORS.waiting, glyph: "WAIT", solid: true },
-	idle: { accent: COLORS.idle, glyph: "IDLE" },
-	error: { accent: COLORS.error, glyph: "ERR", solid: true },
-	compacting: { accent: COLORS.compacting, glyph: "CMPT" },
+/** Ring state for each Claude state. Compacting is work in progress, so it spins too. */
+const RING: Record<ClaudeState, StatusState> = {
+	working: "working",
+	waiting: "waiting",
+	idle: "idle",
+	error: "error",
+	compacting: "working",
 };
 
 type FilterSettings = {
@@ -55,7 +56,7 @@ async function handlePiMessage(ev: SendToPluginEvent<JsonValue, any>): Promise<v
 }
 
 function setupView(): KeyImage {
-	return { accent: COLORS.off, glyph: "CC", title: "Setup", subtitle: "Press to install" };
+	return { kind: "status", state: "off", title: "Setup", subtitle: "Press to install" };
 }
 
 /** Base for Claude keys: subscribes to the monitor while any key is visible. */
@@ -115,8 +116,7 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 	protected view(id: string, s: StatusSettings): KeyImage {
 		if (this.needsSetup()) return setupView();
 		const { session, count } = this.current(id, s);
-		if (!session) return { accent: COLORS.off, glyph: "OFF", title: s.project || "Claude", subtitle: "No session" };
-		const look = STATE_LOOK[session.state] ?? STATE_LOOK.idle;
+		if (!session) return { kind: "status", state: "off", title: s.project || "Claude", subtitle: "No session" };
 		const since = formatElapsed(Date.now() - session.stateSince);
 		// Waiting/error: say what it needs. Working: how long, then what. Idle: done how long ago.
 		const detail =
@@ -124,11 +124,14 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 				? (session.detail ?? "")
 				: session.state === "idle"
 					? `${session.detail ?? "Idle"} ${since}`
-					: `${since} ${session.detail ?? ""}`;
+					: session.state === "compacting"
+						? `${since} · compacting`
+						: `${since} · ${session.detail ?? ""}`;
 		return {
-			...look,
+			kind: "status",
+			state: RING[session.state] ?? "idle",
 			title: session.project ?? "Claude",
-			subtitle: detail.trim(),
+			subtitle: detail.trim().replace(/ ·$/, ""),
 			badge: count > 1 ? String(count) : undefined,
 		};
 	}
@@ -166,17 +169,25 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 		if (this.needsSetup()) return setupView();
 		const session = filtered(s.project)[0];
 		const metric = this.metricOverride.get(id) ?? s.metric ?? "context";
-		if (!session) return { accent: COLORS.off, glyph: "–", title: metricLabel(metric), subtitle: "No session" };
+		if (!session) {
+			return metric === "context"
+				? { kind: "gauge", title: "Context", subtitle: "No session" }
+				: { accent: COLORS.off, glyph: "–", title: metricLabel(metric), subtitle: "No session" };
+		}
 		const usage = claudeMonitor.usage(session);
 		const project = session.project ?? "";
 
 		switch (metric) {
 			case "context": {
 				const windowSize = Number(s.contextWindow) || 200_000;
-				const used = usage?.contextTokens ?? 0;
-				const pct = Math.min(999, Math.round((used / windowSize) * 100));
-				const accent = pct >= 90 ? COLORS.error : pct >= 70 ? COLORS.waiting : COLORS.usage;
-				return { accent, glyph: `${pct}%`, title: "Context", subtitle: `${formatCount(used)}/${formatCount(windowSize)}` };
+				if (!usage) return { kind: "gauge", title: "Context", subtitle: project || "no transcript" };
+				const used = usage.contextTokens ?? 0;
+				return {
+					kind: "gauge",
+					percent: (used / windowSize) * 100,
+					title: "Context",
+					subtitle: `${formatCount(used)} / ${formatCount(windowSize)}`,
+				};
 			}
 			case "tokens": {
 				const total = usage
@@ -214,8 +225,8 @@ function metricLabel(m: UsageMetric): string {
 }
 
 /**
- * Overview of all Claude Code sessions: how many are running and how many need you.
- * Turns solid amber when any session is waiting for approval or input.
+ * "Need you" counter: how many Claude Code sessions are waiting for approval or input.
+ * Turns amber above 0; at 0 it says how many are working.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-overview" })
 export class ClaudeOverviewAction extends ClaudeKey<FilterSettings> {
@@ -226,13 +237,14 @@ export class ClaudeOverviewAction extends ClaudeKey<FilterSettings> {
 		const working = sessions.filter((x) => x.state === "working" || x.state === "compacting").length;
 		if (waiting > 0) {
 			const first = sessions.find((x) => x.state === "waiting" || x.state === "error");
-			return { accent: COLORS.waiting, solid: true, glyph: String(waiting), title: "Need you", subtitle: first?.project };
+			return { kind: "counter", count: waiting, title: "Need you", subtitle: waiting > 1 ? `${first?.project ?? ""} +${waiting - 1}` : first?.project };
 		}
 		return {
-			accent: working ? COLORS.working : sessions.length ? COLORS.idle : COLORS.off,
-			glyph: String(sessions.length),
-			title: "Claude",
-			subtitle: sessions.length ? `${working} working` : "No sessions",
+			kind: "counter",
+			count: 0,
+			accent: sessions.length ? undefined : COLORS.off,
+			title: "Need you",
+			subtitle: !sessions.length ? "No sessions" : working ? `${working} working` : "all clear",
 		};
 	}
 

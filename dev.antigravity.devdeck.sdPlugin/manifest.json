@@ -73,10 +73,10 @@
 			]
 		},
 		{
-			"Name": "Claude Code Usage",
+			"Name": "Claude Code Context",
 			"UUID": "dev.antigravity.devdeck.claude-usage",
 			"Icon": "imgs/actions/claude-usage-icon",
-			"Tooltip": "Context window fill, tokens, tool calls or session time for the current Claude Code session. Press to cycle.",
+			"Tooltip": "Context window gauge for the current Claude Code session: green, yellow at 70%, red at 90%. Press to cycle to tokens, tool calls or session time.",
 			"PropertyInspectorPath": "ui/claude-usage.html",
 			"Controllers": [
 				"Keypad"
@@ -90,10 +90,10 @@
 			]
 		},
 		{
-			"Name": "Claude Code Overview",
+			"Name": "Claude Code Need You",
 			"UUID": "dev.antigravity.devdeck.claude-overview",
 			"Icon": "imgs/actions/claude-overview-icon",
-			"Tooltip": "How many Claude Code sessions are running, and how many need you right now.",
+			"Tooltip": "How many Claude Code sessions need you right now. Turns amber above 0.",
 			"PropertyInspectorPath": "ui/claude-overview.html",
 			"Controllers": [
 				"Keypad"
