@@ -28,6 +28,7 @@ const keys = {
 	git: { accent: COLORS.git, glyph: "git", title: "Git", subtitle: "status" },
 	script: { accent: COLORS.npm, glyph: "npm", title: "Script", subtitle: "package.json" },
 	run: { accent: COLORS.run, glyph: ">_", title: "Command", subtitle: "run" },
+	next: { kind: "toggle", on: false, accent: COLORS.npm, title: "next dev", subtitle: ":3000" },
 	"claude-status": { theme: "claude", kind: "status", state: "working", title: "Claude", subtitle: "status" },
 	"claude-usage": { theme: "claude", kind: "gauge", percent: 42, title: "Context", subtitle: "84k / 200k" },
 	"claude-overview": { theme: "claude", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },

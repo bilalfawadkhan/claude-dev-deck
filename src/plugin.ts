@@ -2,12 +2,13 @@ import streamDeck from "@elgato/streamdeck";
 
 import { ClaudeOverviewAction, ClaudeStatusAction, ClaudeUsageAction } from "./actions/claude";
 import { GitAction } from "./actions/git";
+import { NextAction } from "./actions/nextjs";
 import { PackageScriptAction } from "./actions/package-script";
 import { RunCommandAction } from "./actions/run-command";
 
 streamDeck.logger.setLevel("info");
 
-const commandActions = [new RunCommandAction(), new PackageScriptAction(), new GitAction()];
+const commandActions = [new RunCommandAction(), new PackageScriptAction(), new GitAction(), new NextAction()];
 for (const a of commandActions) streamDeck.actions.registerAction(a);
 
 streamDeck.actions.registerAction(new ClaudeStatusAction());

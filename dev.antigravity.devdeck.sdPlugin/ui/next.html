@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+	<head lang="en">
+		<title>Next.js</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+	<body>
+		<sdpi-item label="Command">
+			<sdpi-select setting="command" default="dev">
+				<option value="dev">next dev (start / stop)</option>
+				<option value="start">next start (start / stop)</option>
+				<option value="build">next build</option>
+				<option value="typecheck">typecheck (next typegen + tsc)</option>
+				<option value="lint">lint (eslint .)</option>
+				<option value="test">test</option>
+				<option value="install">install dependencies</option>
+				<option value="clean">clean (delete .next)</option>
+				<option value="open">open localhost in the browser</option>
+				<option value="free-port">free the port</option>
+				<option value="analyze">analyze bundle</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Run dev / start in">
+			<sdpi-select setting="runIn" default="terminal">
+				<option value="terminal">Antigravity's terminal</option>
+				<option value="background">Background (output in the log)</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Folder">
+			<sdpi-textfield setting="cwd" placeholder="active Antigravity project"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Port">
+			<sdpi-textfield setting="port" pattern="\d*" placeholder="3000"></sdpi-textfield>
+		</sdpi-item>
+		<sdpi-item label="Package manager">
+			<sdpi-select setting="manager" default="auto">
+				<option value="auto">Detect from lockfile</option>
+				<option value="npm">npm</option>
+				<option value="pnpm">pnpm</option>
+				<option value="yarn">yarn</option>
+				<option value="bun">bun</option>
+			</sdpi-select>
+		</sdpi-item>
+		<sdpi-item label="Label">
+			<sdpi-textfield setting="label" placeholder="defaults to the command"></sdpi-textfield>
+		</sdpi-item>
+		<p style="font-size: 11px; opacity: 0.7; padding: 0 8px">
+			next dev and next start bring Antigravity to the front, open a new terminal and type the command.
+			On macOS this needs Accessibility permission for Stream Deck (System Settings, Privacy &amp; Security, Accessibility).
+			Press again to stop whatever is serving the port.
+		</p>
+	</body>
+</html>

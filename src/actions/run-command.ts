@@ -16,12 +16,12 @@ type Settings = {
 /** Any shell command on a key: docker compose up, make, terraform plan, open the editor... */
 @action({ UUID: "dev.antigravity.devdeck.run" })
 export class RunCommandAction extends CommandKey<Settings> {
+	/** Runs in the key's folder or the active project; with neither, in the home folder. */
 	protected spec(s: Settings): CommandSpec | undefined {
 		const command = s.command?.trim();
 		if (!command) return undefined;
 		return {
 			command,
-			cwd: s.cwd,
 			label: s.label?.trim() || command.split(/\s+/).slice(0, 2).join(" "),
 			glyph: s.glyph?.trim() || ">_",
 			accent: COLORS.run,

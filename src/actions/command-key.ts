@@ -5,16 +5,23 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { activeProject } from "../lib/project";
 import { COLORS, type KeyImage } from "../lib/render";
 import { formatDuration, formatElapsed, killTree, startCommand } from "../lib/shell";
 import { LiveAction } from "./live-action";
 
+/** Work done inside the plugin instead of a shell (delete a folder, free a port...). Returns an exit code. */
+export type Task = (log: (line: string) => void) => Promise<number>;
+
 export type CommandSpec = {
-	command: string;
-	cwd?: string;
+	/** Shell command. Either this or `task`. */
+	command?: string;
+	task?: Task;
 	label: string;
 	glyph: string;
 	accent: string;
+	/** Runs in the project folder; without one the key asks for a folder instead of using ~. */
+	needsProject?: boolean;
 	/** Long-running (dev server, watch): press starts, press again stops. */
 	toggle?: boolean;
 	/** Skip the OK face after success (the live idle face already shows the result). */
@@ -36,18 +43,29 @@ const RESULT_FAIL_MS = 60_000;
 /** Where the last output of each key is written, so you can open it after a failure. */
 export const LOG_DIR = path.join(os.tmpdir(), "antigravity-dev-deck");
 
+type FolderSettings = { cwd?: string };
+
 /**
- * A key that runs a shell command on press and shows live progress and the result.
- * Subclasses turn their settings into a CommandSpec.
+ * A key that runs a shell command (or an in-plugin task) on press and shows live progress
+ * and the result. Subclasses turn their settings into a CommandSpec.
+ *
+ * Commands run in the active project folder: the key's folder setting, else the latest
+ * Antigravity conversation's workspace, else the latest Claude Code session's folder.
  */
-export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
+export abstract class CommandKey<T extends JsonObject & FolderSettings> extends LiveAction<T> {
 	protected runs = new Map<string, RunState>();
 	private ticker?: NodeJS.Timeout;
 
-	protected abstract spec(settings: T): CommandSpec | undefined;
+	/** `dir` is the resolved project folder, or undefined when none is known. */
+	protected abstract spec(settings: T, dir: string | undefined): CommandSpec | undefined;
+
+	/** The project folder for a key's settings. */
+	protected folder(settings: T): string | undefined {
+		return activeProject(typeof settings.cwd === "string" ? settings.cwd : undefined)?.dir;
+	}
 
 	/** Extra live info for the idle key, e.g. git branch. */
-	protected idleSubtitle(_id: string, _settings: T): string | undefined {
+	protected idleSubtitle(_id: string, _settings: T, _dir: string | undefined): string | undefined {
 		return undefined;
 	}
 
@@ -55,10 +73,11 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 	protected afterRun(_id: string, _settings: T): void {}
 
 	protected override view(id: string, settings: T): KeyImage {
-		const spec = this.spec(settings);
+		const dir = this.folder(settings);
+		const spec = this.spec(settings, dir);
 		if (!spec) return { accent: COLORS.off, glyph: "?", title: "Set up", subtitle: "Open settings" };
 		const run = this.runs.get(id);
-		if (run?.child && run.startedAt) {
+		if (run?.startedAt) {
 			const elapsed = formatElapsed(Date.now() - run.startedAt);
 			// Toggles (dev servers) show a lit switch; one-off commands spin with a live timer.
 			return spec.toggle
@@ -80,7 +99,8 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 				subtitle: formatDuration(r.ms),
 			};
 		}
-		const subtitle = this.idleSubtitle(id, settings);
+		if (spec.needsProject && !dir) return { accent: COLORS.off, glyph: spec.glyph, title: spec.label, subtitle: "Set folder" };
+		const subtitle = this.idleSubtitle(id, settings, dir);
 		if (spec.toggle) return { kind: "toggle", on: false, accent: spec.accent, title: spec.label, subtitle: subtitle ?? "Off" };
 		return { accent: spec.accent, glyph: spec.glyph, title: spec.label, subtitle };
 	}
@@ -88,41 +108,33 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 	override async onKeyDown(ev: KeyDownEvent<T>): Promise<void> {
 		const id = ev.action.id;
 		this.settingsById.set(id, ev.payload.settings);
-		const spec = this.spec(ev.payload.settings);
-		if (!spec) {
+		const run = this.runs.get(id) ?? {};
+		if (run.startedAt) {
+			// Second press stops a running command (dev server, stuck test run...). Tasks just finish.
+			if (run.child) {
+				run.stopping = true;
+				killTree(run.child);
+			}
+			return;
+		}
+		const dir = this.folder(ev.payload.settings);
+		const spec = this.spec(ev.payload.settings, dir);
+		if (!spec || (spec.needsProject && !dir)) {
+			streamDeck.logger.warn(`[${spec?.label ?? "command"}] ${spec ? "no project folder: set one in the key settings" : "not set up"}`);
 			await ev.action.showAlert();
 			return;
 		}
-		const run = this.runs.get(id) ?? {};
-		if (run.child) {
-			// Second press stops a running command (dev server, stuck test run...).
-			run.stopping = true;
-			killTree(run.child);
-			return;
-		}
-		this.start(id, spec, ev.payload.settings);
+		this.start(id, spec, ev.payload.settings, dir);
 	}
 
-	private start(id: string, spec: CommandSpec, settings: T): void {
+	protected start(id: string, spec: CommandSpec, settings: T, dir: string | undefined): void {
 		const logFile = path.join(LOG_DIR, `${id}.log`);
 		fs.mkdirSync(LOG_DIR, { recursive: true });
 		const log = fs.createWriteStream(logFile);
-		log.write(`$ ${spec.command}\n# cwd: ${spec.cwd || "~"}\n# ${new Date().toISOString()}\n\n`);
-
-		const child = startCommand(spec.command, spec.cwd);
-		const state: RunState = { child, startedAt: Date.now() };
+		log.write(`$ ${spec.command ?? spec.label}\n# cwd: ${dir || "~"}\n# ${new Date().toISOString()}\n\n`);
+		const state: RunState = { startedAt: Date.now() };
 		this.runs.set(id, state);
-		child.stdout?.pipe(log, { end: false });
-		child.stderr?.pipe(log, { end: false });
-		streamDeck.logger.info(`run [${spec.label}] ${spec.command} (log: ${logFile})`);
-
-		const timer =
-			!spec.toggle && spec.timeoutMs
-				? setTimeout(() => {
-						log.write(`\n# timed out after ${formatDuration(spec.timeoutMs!)}\n`);
-						killTree(child);
-					}, spec.timeoutMs)
-				: undefined;
+		streamDeck.logger.info(`run [${spec.label}] ${spec.command ?? "(task)"} in ${dir || "~"} (log: ${logFile})`);
 
 		let finished = false;
 		const finish = (code: number | null, signal?: NodeJS.Signals | null) => {
@@ -137,27 +149,49 @@ export abstract class CommandKey<T extends JsonObject> extends LiveAction<T> {
 			this.refresh(id);
 			this.flash(id, code === 0 || !!stopped);
 		};
-		child.on("error", (err) => {
-			log.write(`\n# ${err}\n`);
-			finish(-1);
-		});
-		child.on("close", (code, signal) => finish(code, signal));
+		let timer: NodeJS.Timeout | undefined;
+
+		if (spec.task) {
+			spec
+				.task((line) => log.write(`${line}\n`))
+				.then((code) => finish(code))
+				.catch((err) => {
+					log.write(`\n# ${err}\n`);
+					finish(-1);
+				});
+		} else {
+			const child = startCommand(spec.command ?? "", dir);
+			state.child = child;
+			child.stdout?.pipe(log, { end: false });
+			child.stderr?.pipe(log, { end: false });
+			if (!spec.toggle && spec.timeoutMs) {
+				timer = setTimeout(() => {
+					log.write(`\n# timed out after ${formatDuration(spec.timeoutMs!)}\n`);
+					killTree(child);
+				}, spec.timeoutMs);
+			}
+			child.on("error", (err) => {
+				log.write(`\n# ${err}\n`);
+				finish(-1);
+			});
+			child.on("close", (code, signal) => finish(code, signal));
+		}
 
 		this.ensureTicker();
 		this.refresh(id);
 	}
 
-	private flash(id: string, ok: boolean): void {
+	protected flash(id: string, ok: boolean): void {
 		for (const a of this.actions) {
 			if (a.id === id && a.isKey()) void (ok ? a.showOk() : a.showAlert());
 		}
 	}
 
 	/** Redraw once a second while something is running or a result is showing. */
-	private ensureTicker(): void {
+	protected ensureTicker(): void {
 		if (this.ticker) return;
 		this.ticker = setInterval(() => {
-			const busy = [...this.runs.values()].some((r) => r.child || (r.result && Date.now() - r.result.at < RESULT_FAIL_MS + 1000));
+			const busy = [...this.runs.values()].some((r) => r.startedAt || (r.result && Date.now() - r.result.at < RESULT_FAIL_MS + 1000));
 			this.refreshAll();
 			if (!busy) {
 				clearInterval(this.ticker);

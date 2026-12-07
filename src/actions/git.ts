@@ -57,13 +57,13 @@ export class GitAction extends CommandKey<Settings> {
 	private status = new Map<string, RepoStatus | "not-a-repo">();
 	private poll?: NodeJS.Timeout;
 
-	protected spec(s: Settings): CommandSpec | undefined {
+	protected spec(s: Settings, dir: string | undefined): CommandSpec | undefined {
 		const op = OPS[s.operation ?? "status"] ?? OPS.status;
-		const st = this.statusFor(s);
+		const st = this.statusFor(dir);
 		const branch = st && st !== "not-a-repo" ? st.branch : undefined;
 		return {
 			command: op.command,
-			cwd: s.cwd,
+			needsProject: true,
 			label: s.operation === "status" || !s.operation ? (branch ?? "git") : op.label,
 			glyph: op.glyph,
 			accent: COLORS.git,
@@ -72,23 +72,25 @@ export class GitAction extends CommandKey<Settings> {
 		};
 	}
 
-	protected override idleSubtitle(_id: string, s: Settings): string | undefined {
-		const st = this.statusFor(s);
+	protected override idleSubtitle(_id: string, s: Settings, dir: string | undefined): string | undefined {
+		const st = this.statusFor(dir);
 		if (st === "not-a-repo") return "not a repo";
 		if (!st) return "…";
 		return s.operation === "status" || !s.operation ? summarize(st) : `${st.branch} ${summarize(st)}`;
 	}
 
-	private statusFor(s: Settings) {
-		return this.status.get(s.cwd ?? "");
+	private statusFor(dir: string | undefined) {
+		return dir ? this.status.get(dir) : undefined;
 	}
 
 	protected override afterRun(_id: string, s: Settings): void {
-		void this.updateStatus(s.cwd ?? "");
+		const dir = this.folder(s);
+		if (dir) void this.updateStatus(dir);
 	}
 
 	protected override settingsChanged(_id: string, s: Settings): void {
-		void this.updateStatus(s.cwd ?? "");
+		const dir = this.folder(s);
+		if (dir) void this.updateStatus(dir);
 	}
 
 	protected override onFirstAppear(): void {
@@ -102,7 +104,8 @@ export class GitAction extends CommandKey<Settings> {
 	}
 
 	private async updateAll(): Promise<void> {
-		const dirs = new Set([...this.settingsById.values()].map((s) => s.cwd ?? ""));
+		// The active project can change (another Antigravity conversation), so resolve each time.
+		const dirs = new Set([...this.settingsById.values()].map((s) => this.folder(s)).filter((d): d is string => !!d));
 		await Promise.all([...dirs].map((d) => this.updateStatus(d)));
 	}
 

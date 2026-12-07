@@ -56,6 +56,23 @@
 			]
 		},
 		{
+			"Name": "Next.js",
+			"UUID": "dev.antigravity.devdeck.next",
+			"Icon": "imgs/actions/next-icon",
+			"Tooltip": "Next.js 16 commands for the active project: next dev and next start in Antigravity's terminal, build, typecheck, lint, test, install, clean, open site, free port and bundle analysis in the background.",
+			"PropertyInspectorPath": "ui/next.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/next-key",
+					"TitleAlignment": "middle",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
 			"Name": "Claude Code Status",
 			"UUID": "dev.antigravity.devdeck.claude-status",
 			"Icon": "imgs/actions/claude-status-icon",

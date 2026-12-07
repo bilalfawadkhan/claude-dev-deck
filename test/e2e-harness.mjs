@@ -18,6 +18,18 @@ const home = path.join(work, "home"), stateDir = path.join(work, "state"), repo 
 fs.mkdirSync(home, { recursive: true }); fs.mkdirSync(repo, { recursive: true });
 // A git repo with one commit and one changed file, plus a package.json with a test script.
 execFileSync("bash", ["-c", `git init -q -b main && git -c user.email=a@b -c user.name=t commit -q --allow-empty -m init && echo '{"scripts":{"test":"node -e \\"setTimeout(()=>process.exit(0),1500)\\"","lint":"exit 3"}}' > package.json`], { cwd: repo });
+// Next.js keys: a dev script that serves on PORT, a test script, and a .next folder to clean.
+const PORT = 39123;
+fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify({ scripts: {
+  test: `node -e "setTimeout(()=>process.exit(0),1500)"`, lint: "exit 3",
+  dev: "node server.js",
+} }));
+fs.writeFileSync(path.join(repo, "server.js"), `require("http").createServer((q, r) => r.end("ok")).listen(${PORT});`);
+fs.mkdirSync(path.join(repo, ".next", "cache"), { recursive: true });
+// The active Antigravity project, as the Antigravity hook will write it (step 4). Next keys have no folder set.
+const agyDir = path.join(work, "agy");
+fs.mkdirSync(agyDir, { recursive: true });
+fs.writeFileSync(path.join(agyDir, "c1.json"), JSON.stringify({ conversationId: "c1", workspacePaths: [repo], updatedAt: Date.now() }));
 
 const images = {}; const events = [];
 const wss = new WebSocketServer({ port: 28197 });
@@ -29,7 +41,15 @@ const keys = [
   ["claude-status", "dev.antigravity.devdeck.claude-status", {}],
   ["claude-usage", "dev.antigravity.devdeck.claude-usage", { metric: "context" }],
   ["claude-overview", "dev.antigravity.devdeck.claude-overview", {}],
+  ["next-dev", "dev.antigravity.devdeck.next", { command: "dev", port: String(PORT) }],
+  ["next-dev-bg", "dev.antigravity.devdeck.next", { command: "dev", runIn: "background", port: String(PORT) }],
+  ["next-open", "dev.antigravity.devdeck.next", { command: "open", port: String(PORT) }],
+  ["next-lint", "dev.antigravity.devdeck.next", { command: "lint" }],
+  ["next-clean", "dev.antigravity.devdeck.next", { command: "clean" }],
+  ["next-test", "dev.antigravity.devdeck.next", { command: "test" }],
+  ["next-free-port", "dev.antigravity.devdeck.next", { command: "free-port", port: String(PORT) }],
 ];
+const key = (name) => keys.find((k) => k[0] === name);
 let sock;
 const send = (o) => sock.send(JSON.stringify(o));
 const appear = ([ctx, action, settings], i) => send({ event: "willAppear", action, context: ctx, device: "dev1", payload: { controller: "Keypad", coordinates: { column: i % 5, row: Math.floor(i / 5) }, isInMultiAction: false, settings, state: 0 } });
@@ -73,10 +93,16 @@ wss.on("connection", async (ws) => {
   hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "Stop" });
   press(keys[5]); press(keys[5]); press(keys[5]); // usage cycles back to the context gauge
   await sleep(1500); snap("5-all-done");
+  // Next.js: terminal mode can't send keys here (disabled), the rest run in the Antigravity project.
+  press(key("next-dev")); press(key("next-dev-bg")); press(key("next-lint")); press(key("next-clean")); press(key("next-test"));
+  await sleep(3500); snap("6-next-running");
+  console.log(".next removed:", !fs.existsSync(path.join(repo, ".next")));
+  press(key("next-free-port"));
+  await sleep(3000); snap("7-next-port-freed");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });
 
 const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.0.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
-const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, SHELL: "/bin/bash" }, stdio: ["ignore", "inherit", "inherit"] });
-setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 30000);
+const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, DEV_DECK_AGY_STATE_DIR: agyDir, DEV_DECK_NO_KEYSTROKES: "1", SHELL: "/bin/bash" }, stdio: ["ignore", "inherit", "inherit"] });
+setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 45000);
