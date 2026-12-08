@@ -21,8 +21,16 @@ export type Mod = "ctrl" | "shift" | "alt" | "cmd";
 /** A key with modifiers. `key` is one character or a name from NAMED_KEYS. */
 export type Chord = { key: string; mods?: Mod[] };
 export type Step = { chord: Chord } | { text: string } | { delayMs: number };
-/** Names of the app per OS: macOS application name, Windows process name (no .exe). */
-export type AppTarget = { mac: string; win: string };
+/**
+ * Names of the app per OS: macOS application name, and Windows process name (no .exe) or
+ * several to try in order, for apps whose name differs between builds.
+ */
+export type AppTarget = { mac: string; win: string | string[] };
+
+/** The Windows process names to try, in order. */
+export function winNames(app: AppTarget): string[] {
+	return (Array.isArray(app.win) ? app.win : [app.win]).filter(Boolean);
+}
 
 export type SendResult =
 	| { ok: true }
@@ -116,7 +124,12 @@ public static class DevDeckWin {
   [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 }
 "@
-$p = Get-Process -Name $env:DD_PROCESS -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+$p = $null
+foreach ($name in ($env:DD_PROCESS -split [char]10)) {
+  if ($name -eq '') { continue }
+  $p = Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if ($p) { break }
+}
 if (-not $p) { exit 3 }
 $h = $p.MainWindowHandle
 if ([DevDeckWin]::IsIconic($h)) { [DevDeckWin]::ShowWindow($h, 9) | Out-Null }
@@ -162,11 +175,12 @@ export async function sendToApp(app: AppTarget, steps: Step[]): Promise<SendResu
 	if (process.platform === "win32") {
 		const ps = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 		const encoded = Buffer.from(WIN_SCRIPT, "utf16le").toString("base64");
-		const env = { ...process.env, DD_PROCESS: app.win, DD_KEYS: sendKeysList(steps).join("\n") };
+		const names = winNames(app);
+		const env = { ...process.env, DD_PROCESS: names.join("\n"), DD_KEYS: sendKeysList(steps).join("\n") };
 		const r = await exec(ps, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded], env);
 		if (r.code === 0) return { ok: true };
-		if (r.code === 3) return { ok: false, reason: "not-running", message: `${app.win} is not running.` };
-		if (r.code === 4) return { ok: false, reason: "no-focus", message: `Windows did not let Stream Deck bring ${app.win} to the front.` };
+		if (r.code === 3) return { ok: false, reason: "not-running", message: `No window of ${names.join(" or ")} is open.` };
+		if (r.code === 4) return { ok: false, reason: "no-focus", message: `Windows did not let Stream Deck bring ${names[0]} to the front.` };
 		return { ok: false, reason: "failed", message: r.out || `PowerShell exited with ${r.code}` };
 	}
 
@@ -220,10 +234,12 @@ export async function launchApp(app: AppTarget): Promise<boolean> {
 	if (process.env.DEV_DECK_NO_KEYSTROKES) return false;
 	if (process.platform === "darwin") return (await exec("/usr/bin/open", ["-a", app.mac])).code === 0;
 	if (process.platform === "win32") {
-		const candidates = [
-			process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs", app.win, `${app.win}.exe`),
-			process.env.ProgramFiles && path.join(process.env.ProgramFiles, app.win, `${app.win}.exe`),
-		].filter((p): p is string => !!p && existsSync(p));
+		const candidates = winNames(app)
+			.flatMap((n) => [
+				process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs", n, `${n}.exe`),
+				process.env.ProgramFiles && path.join(process.env.ProgramFiles, n, `${n}.exe`),
+			])
+			.filter((p): p is string => !!p && existsSync(p));
 		if (!candidates.length) return false;
 		spawn(candidates[0], [], { detached: true, stdio: "ignore", windowsHide: false }).unref();
 		return true;

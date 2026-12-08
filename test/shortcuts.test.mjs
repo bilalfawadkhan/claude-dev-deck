@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { chordLabel, parseChord, shortcut, shortcutLabel, SHORTCUT_IDS, SHORTCUTS } from "../src/lib/antigravity-shortcuts.ts";
+import { ANTIGRAVITY_APP, chordLabel, parseChord, shortcut, shortcutLabel, SHORTCUT_IDS, SHORTCUTS } from "../src/lib/antigravity-shortcuts.ts";
 import { CLAUDE_KEY_IDS, claudeSteps, terminalApp } from "../src/lib/claude-keys.ts";
-import { appleScript, cdAndRun, NAMED_KEYS, noticeFor, sendKeysList } from "../src/lib/keystrokes.ts";
+import { appleScript, cdAndRun, NAMED_KEYS, noticeFor, sendKeysList, winNames } from "../src/lib/keystrokes.ts";
 import { ICONS } from "../src/lib/render.ts";
 
 test("every Antigravity shortcut has keys for both OS (except bring to front) and a source note", () => {
@@ -84,4 +84,10 @@ test("terminal targets and failure notices", () => {
 test("every icon a shortcut key uses exists in the renderer", async () => {
 	const { CLAUDE_KEYS } = await import("../src/lib/claude-keys.ts");
 	for (const k of Object.values(CLAUDE_KEYS)) assert.ok(k.icon in ICONS, k.icon);
+});
+
+test("Antigravity is found by its Windows process name, Antigravity IDE first", () => {
+	assert.deepEqual(winNames(ANTIGRAVITY_APP), ["Antigravity IDE", "Antigravity"]);
+	assert.deepEqual(winNames(terminalApp("antigravity").app), winNames(ANTIGRAVITY_APP), "Claude keys in Antigravity use the same names");
+	assert.deepEqual(winNames({ mac: "Code", win: "Code" }), ["Code"]);
 });

@@ -13,8 +13,12 @@
  */
 import type { AppTarget, Chord, Mod } from "./keystrokes";
 
-/** Antigravity's macOS application name and Windows process name. (guess) */
-export const ANTIGRAVITY_APP: AppTarget = { mac: "Antigravity", win: "Antigravity" };
+/**
+ * Antigravity's macOS application name and Windows process names. On Windows the installer
+ * names it "Antigravity IDE" (%LOCALAPPDATA%\Programs\Antigravity IDE\Antigravity IDE.exe,
+ * seen December 2026); plain "Antigravity" is kept for other builds. The macOS name is a guess.
+ */
+export const ANTIGRAVITY_APP: AppTarget = { mac: "Antigravity", win: ["Antigravity IDE", "Antigravity"] };
 
 export type Os = "mac" | "win";
 

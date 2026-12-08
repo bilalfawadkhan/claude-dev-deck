@@ -36,7 +36,8 @@ export const CLAUDE_KEY_IDS = Object.keys(CLAUDE_KEYS) as ClaudeKeyId[];
 export type TerminalId = "antigravity" | "terminal" | "iterm" | "vscode" | "custom";
 
 export const TERMINALS: Record<Exclude<TerminalId, "custom">, { name: string; app: AppTarget }> = {
-	antigravity: { name: "Antigravity", app: { mac: "Antigravity", win: "Antigravity" } },
+	// Same names as ANTIGRAVITY_APP (antigravity-shortcuts.ts); only type imports are allowed here.
+	antigravity: { name: "Antigravity", app: { mac: "Antigravity", win: ["Antigravity IDE", "Antigravity"] } },
 	terminal: { name: "Terminal", app: { mac: "Terminal", win: "WindowsTerminal" } },
 	iterm: { name: "iTerm", app: { mac: "iTerm", win: "WindowsTerminal" } },
 	vscode: { name: "VS Code", app: { mac: "Code", win: "Code" } },
