@@ -172,6 +172,6 @@ export class AntigravityQuotaAction extends LiveAction<Record<string, never>> {
 	protected override theme: Theme = "antigravity";
 
 	protected view(): KeyImage {
-		return { kind: "gauge", title: "Quota", subtitle: "not available" };
+		return { kind: "gauge", title: "Quota", subtitle: "no data" };
 	}
 }

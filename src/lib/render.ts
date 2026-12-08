@@ -305,9 +305,9 @@ function drawGauge(k: GaugeKey, family: Family, ids: Ids): string {
 		zone(70, 90, GAUGE_COLORS.yellow),
 		zone(90, 100, GAUGE_COLORS.red),
 		fill,
-		k.title ? `<text x="72" y="54" ${FONT} font-size="13" font-weight="700" fill="#ffffff" fill-opacity=".85" text-anchor="middle">${esc(fit(k.title, 12))}</text>` : "",
-		`<text x="72" y="86" ${FONT} font-size="32" font-weight="800" fill="#ffffff" text-anchor="middle">${value}</text>`,
-		k.subtitle ? `<text x="72" y="104" ${FONT} font-size="11.5" font-weight="600" fill="${c}" text-anchor="middle">${esc(fit(k.subtitle, 13))}</text>` : "",
+		k.title ? `<text x="72" y="51" ${FONT} font-size="13" font-weight="700" fill="#ffffff" fill-opacity=".85" text-anchor="middle">${esc(fit(k.title, 12))}</text>` : "",
+		`<text x="72" y="81" ${FONT} font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">${value}</text>`,
+		k.subtitle ? `<text x="72" y="101" ${FONT} font-size="14" font-weight="700" fill="${c}" text-anchor="middle">${esc(fit(k.subtitle, 11))}</text>` : "",
 	].join("");
 	return bezel(family, c, inner, ids);
 }

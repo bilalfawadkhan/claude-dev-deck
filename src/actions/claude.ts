@@ -3,8 +3,8 @@ import type { JsonValue } from "@elgato/utils";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { apply as applyHooks, isInstalled as hooksInstalled } from "../../hooks/install-hooks.mjs";
-import { claudeMonitor, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
+import { apply as applyHooks, isInstalled as hooksInstalled, statusLineState } from "../../hooks/install-hooks.mjs";
+import { claudeMonitor, currentWindow, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
 import { CLAUDE_COLORS as COLORS, type KeyImage, type StatusState, type Theme } from "../lib/render";
 import { formatCount, formatDuration, formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
@@ -152,9 +152,10 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 	}
 }
 
-/** "plan" is the plan limit gauge: it shows "?" until a reliable source exists (SPEC.md section 6). */
+/** "plan" is the plan limit gauge, fed by the Dev Deck status line (hooks/claude-statusline.mjs). */
 type UsageMetric = "context" | "tokens" | "tools" | "time" | "plan";
-type UsageSettings = FilterSettings & { metric?: UsageMetric; contextWindow?: string };
+type PlanWindowId = "5h" | "7d";
+type UsageSettings = FilterSettings & { metric?: UsageMetric; contextWindow?: string; planWindow?: PlanWindowId };
 
 const METRICS: UsageMetric[] = ["context", "tokens", "tools", "time"];
 
@@ -165,13 +166,34 @@ const METRICS: UsageMetric[] = ["context", "tokens", "tools", "time"];
 @action({ UUID: "dev.antigravity.devdeck.claude-usage" })
 export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 	private metricOverride = new Map<string, UsageMetric>();
+	private planOverride = new Map<string, PlanWindowId>();
+
+	private planWindow(id: string, s: UsageSettings): PlanWindowId {
+		return this.planOverride.get(id) ?? (s.planWindow === "7d" ? "7d" : "5h");
+	}
+
+	/**
+	 * Plan usage: the 5-hour or weekly window. Claude Code only gives it to a status line
+	 * command, so with someone else's status line, or on an API key, there is nothing to show.
+	 */
+	private planView(id: string, s: UsageSettings): KeyImage {
+		const which = this.planWindow(id, s);
+		const title = which === "5h" ? "5h limit" : "Week limit";
+		const plan = claudeMonitor.plan();
+		if (!plan) {
+			const line = statusLineState();
+			return { kind: "gauge", title, subtitle: line === "ours" ? "no data yet" : line === "other" ? "see README" : "Set up" };
+		}
+		const w = currentWindow(which === "5h" ? plan.fiveHour : plan.sevenDay);
+		if (!w) return { kind: "gauge", title, subtitle: "not on plan" };
+		return { kind: "gauge", percent: w.percent, title, subtitle: w.resetsAt ? `resets ${untilReset(w.resetsAt - Date.now())}` : "reset" };
+	}
 
 	protected view(id: string, s: UsageSettings): KeyImage {
 		if (this.needsSetup()) return setupView();
 		const session = filtered(s.project)[0];
 		const metric = this.metricOverride.get(id) ?? s.metric ?? "context";
-		// No reliable source for the plan limit yet, so say so instead of guessing.
-		if (metric === "plan") return { kind: "gauge", title: "Plan limit", subtitle: "not available" };
+		if (metric === "plan") return this.planView(id, s);
 		if (!session) {
 			return metric === "context"
 				? { kind: "gauge", title: "Context", subtitle: "No session" }
@@ -189,7 +211,7 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 					kind: "gauge",
 					percent: (used / windowSize) * 100,
 					title: "Context",
-					subtitle: `${formatCount(used)} / ${formatCount(windowSize)}`,
+					subtitle: `${formatCount(used)}/${formatCount(windowSize)}`,
 				};
 			}
 			case "tokens": {
@@ -217,7 +239,17 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 
 	override async onKeyDown(ev: KeyDownEvent<UsageSettings>): Promise<void> {
 		if (await this.setupPress(ev)) return;
-		if (ev.payload.settings.metric === "plan") return;
+		if (ev.payload.settings.metric === "plan") {
+			// No status line yet: add it (with the hooks). Otherwise switch 5-hour / weekly.
+			if (!claudeMonitor.plan() && statusLineState() === "none") {
+				const msg = await installHooks();
+				await (msg.startsWith("Installed") ? ev.action.showOk() : ev.action.showAlert());
+			} else {
+				this.planOverride.set(ev.action.id, this.planWindow(ev.action.id, ev.payload.settings) === "5h" ? "7d" : "5h");
+			}
+			this.refresh(ev.action.id);
+			return;
+		}
 		const now = this.metricOverride.get(ev.action.id) ?? ev.payload.settings.metric ?? "context";
 		this.metricOverride.set(ev.action.id, METRICS[(METRICS.indexOf(now) + 1) % METRICS.length]);
 		this.refresh(ev.action.id);

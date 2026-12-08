@@ -38,6 +38,29 @@ export type Usage = {
 
 export const STATE_DIR = process.env.DEV_DECK_STATE_DIR || path.join(os.homedir(), ".claude", "streamdeck", "sessions");
 
+/** Plan usage saved by hooks/claude-statusline.mjs (Pro and Max plans only). */
+export const PLAN_FILE = process.env.DEV_DECK_PLAN_FILE || path.join(os.homedir(), ".claude", "streamdeck", "plan.json");
+
+export type PlanWindow = { percent: number; resetsAt: number | null };
+export type PlanUsage = { fiveHour: PlanWindow | null; sevenDay: PlanWindow | null; updatedAt: number };
+
+/**
+ * A window as it stands now: once its reset time has passed, nothing is used yet,
+ * even if Claude Code has not run since. Exported for tests.
+ */
+export function currentWindow(w: PlanWindow | null | undefined, now = Date.now()): PlanWindow | null {
+	if (!w) return null;
+	return w.resetsAt !== null && w.resetsAt <= now ? { percent: 0, resetsAt: null } : w;
+}
+
+/** Time until a reset, short enough for a gauge: "45m", "2h", "3d". */
+export function untilReset(ms: number): string {
+	const m = Math.max(1, Math.ceil(ms / 60_000));
+	if (m < 60) return `${m}m`;
+	const h = Math.floor(m / 60);
+	return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
+}
+
 /** Sessions not updated for this long are treated as gone (crashed terminal, killed process...). */
 const STALE_MS = 6 * 60 * 60 * 1000;
 /** A "working" session with no events for this long is probably dead or stuck. */
@@ -60,7 +83,9 @@ export class ClaudeMonitor extends EventEmitter {
 	private watcher?: fs.FSWatcher;
 	private poll?: NodeJS.Timeout;
 	private debounce?: NodeJS.Timeout;
-	private usageCache = new Map<string, { size: number; offset: number; usage: Usage; seen: Set<string> }>();
+	private planUsage?: PlanUsage;
+	private planMtime = 0;
+	private usageCache =new Map<string, { size: number; offset: number; usage: Usage; seen: Set<string> }>();
 
 	start(): void {
 		if (this.poll) return;
@@ -82,6 +107,29 @@ export class ClaudeMonitor extends EventEmitter {
 
 	list(): ClaudeSession[] {
 		return this.sessions;
+	}
+
+	/** Latest plan usage, or undefined when the status line never saved any. */
+	plan(): PlanUsage | undefined {
+		return this.planUsage;
+	}
+
+	private readPlan(): boolean {
+		let mtime = 0;
+		try {
+			mtime = fs.statSync(PLAN_FILE).mtimeMs;
+		} catch {
+			mtime = 0;
+		}
+		if (mtime === this.planMtime) return false;
+		this.planMtime = mtime;
+		try {
+			this.planUsage = mtime ? (JSON.parse(fs.readFileSync(PLAN_FILE, "utf8")) as PlanUsage) : undefined;
+		} catch {
+			// Half-written; the next status line update rewrites it.
+			this.planMtime = -1;
+		}
+		return true;
 	}
 
 	private scheduleRefresh(): void {
@@ -115,7 +163,8 @@ export class ClaudeMonitor extends EventEmitter {
 			}
 		}
 		const ranked = rankSessions(next);
-		if (JSON.stringify(ranked) !== JSON.stringify(this.sessions)) {
+		const planChanged = this.readPlan();
+		if (planChanged || JSON.stringify(ranked) !== JSON.stringify(this.sessions)) {
 			this.sessions = ranked;
 			this.emit("change", ranked);
 		}

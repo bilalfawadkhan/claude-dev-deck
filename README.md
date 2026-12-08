@@ -83,7 +83,9 @@ The plugin comes with four ready-made profiles for the 15-key Stream Deck: **Dev
 
 The profile files are generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
 
-The **Plan limit** and **Antigravity Quota** gauges show **?** for now: neither Claude Code nor Antigravity gives the plugin a reliable number yet, and the keys don't guess.
+The **Plan limit** gauge shows how much of your Claude Pro or Max plan you have used: the 5-hour limit, or the weekly one (press the key to switch, or pick one in its settings), with the time to the next reset. Claude Code only shares this with its status line, so installing the hooks also sets Claude Code's status line to a small Dev Deck script (`~/.claude/streamdeck/claude-statusline.mjs`) that saves the numbers and shows model, folder, context and 5-hour use under the prompt. If you already have a status line it is never replaced, and the key shows **see README**: to have both, make your script also pipe its input to `node ~/.claude/streamdeck/claude-statusline.mjs` and ignore that output. The numbers update after each Claude reply; until the first one the key shows **no data yet**. With an API key there are no plan limits, so it stays that way.
+
+The **Antigravity Quota** gauge shows **?** for now: Antigravity gives the plugin no reliable number yet, and the key doesn't guess.
 
 ## Keys that press keys in other apps
 

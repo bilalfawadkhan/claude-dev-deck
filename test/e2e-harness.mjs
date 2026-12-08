@@ -129,6 +129,14 @@ wss.on("connection", async (ws) => {
   // Every page of every bundled profile, with the settings the profile gives each key.
   for (const id of PAGE_IDS) LAYOUTS[id].forEach((row, r) => row.forEach((k, c) => appear([`p-${id}-${c}-${r}`, k.action, k.action.endsWith(".back") ? { from: id } : (k.settings ?? {})], r * 5 + c)));
   await sleep(2500); snap("11-profiles");
+  // Plan limit: the hooks install set our status line in the fake HOME; a status line run saves plan.json.
+  console.log("status line installed:", JSON.parse(fs.readFileSync(path.join(home, ".claude/settings.json"), "utf8")).statusLine?.command?.includes("streamdeck/claude-statusline.mjs"));
+  const statusLine = execFileSync("node", [path.join(home, ".claude/streamdeck/claude-statusline.mjs")], { env: { ...process.env, HOME: home, USERPROFILE: home }, input: JSON.stringify({ model: { display_name: "Opus 5.5" }, workspace: { current_dir: repo }, context_window: { used_percentage: 63 }, rate_limits: { five_hour: { used_percentage: 92, resets_at: Math.floor(Date.now() / 1000) + 2.5 * 3600 }, seven_day: { used_percentage: 41, resets_at: Math.floor(Date.now() / 1000) + 3.2 * 86400 } } }) }).toString();
+  console.log("status line:", statusLine);
+  await sleep(4000); snap("12-plan");
+  const planKey = ["p-overview-3-1", "dev.antigravity.devdeck.claude-usage", { metric: "plan" }];
+  press(planKey); // 5-hour -> weekly
+  await sleep(800); snap("13-plan-week");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });

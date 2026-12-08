@@ -12,9 +12,16 @@
 				<option value="tokens">Total tokens</option>
 				<option value="tools">Tool calls</option>
 				<option value="time">Session time</option>
-				<option value="plan">Plan limit (not available yet, shows ?)</option>
+				<option value="plan">Plan limit (Pro and Max)</option>
 			</sdpi-select>
 		</sdpi-item>
+		<sdpi-item label="Plan window">
+			<sdpi-select setting="planWindow" default="5h">
+				<option value="5h">5-hour limit</option>
+				<option value="7d">Weekly limit</option>
+			</sdpi-select>
+		</sdpi-item>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Plan limit: Claude Code only shares plan usage with its status line, so installing the hooks also sets the Dev Deck status line, unless you already have your own (it is never replaced). Press the key to switch between the 5-hour and weekly limit.</p>
 		<sdpi-item label="Context size">
 			<sdpi-select setting="contextWindow" default="200000">
 				<option value="200000">200k tokens</option>

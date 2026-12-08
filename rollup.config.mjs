@@ -44,6 +44,7 @@ const config = {
 			writeBundle() {
 				fs.mkdirSync(`${sdPlugin}/hooks`, { recursive: true });
 				fs.copyFileSync("hooks/claude-hook.mjs", `${sdPlugin}/hooks/claude-hook.mjs`);
+				fs.copyFileSync("hooks/claude-statusline.mjs", `${sdPlugin}/hooks/claude-statusline.mjs`);
 				fs.copyFileSync("hooks/antigravity-hook.mjs", `${sdPlugin}/hooks/antigravity-hook.mjs`);
 			}
 		},

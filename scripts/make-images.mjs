@@ -32,7 +32,7 @@ const keys = {
 	"agy-status": { theme: "antigravity", kind: "status", state: "working", title: "Antigravity", subtitle: "status" },
 	"agy-needyou": { theme: "antigravity", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
 	"agy-shortcut": { theme: "antigravity", kind: "shortcut", icon: "front", title: "Antigravity", subtitle: "bring to front" },
-	"agy-quota": { theme: "antigravity", kind: "gauge", title: "Quota", subtitle: "not available" },
+	"agy-quota": { theme: "antigravity", kind: "gauge", title: "Quota", subtitle: "no data" },
 	page: { theme: "antigravity", kind: "folder", title: "Show more", subtitle: "Antigravity" },
 	back: { kind: "back" },
 	"claude-key": { theme: "claude", kind: "shortcut", icon: "check", title: "Approve", subtitle: "Enter" },
