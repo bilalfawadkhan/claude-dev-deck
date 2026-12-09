@@ -30,7 +30,7 @@ function idOf(s: Settings): ClaudeKeyId {
 /**
  * Claude Code page keys (SPEC.md section 4): Approve, Interrupt, Mode, Compact, Clear, Model,
  * Usage and Saved prompt bring the terminal running Claude Code to the front and press keys
- * or type a slash command. Start Claude and Resume open a new terminal there and run
+ * or type a slash command into its focused terminal. Start Claude and Resume type and run
  * `claude` / `claude --resume` in the active project.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-key" })
@@ -61,7 +61,7 @@ export class ClaudeKeyAction extends ShortcutKey<Settings> {
 		const kid = idOf(s);
 		const target = terminalApp(s.terminal, s.app);
 		const dir = activeProject(s.cwd)?.dir;
-		// Without a project the new terminal opens wherever the app puts it; still useful.
+		// Without a project, start/resume run in whatever folder the terminal is in.
 		const line = kid === "start" || kid === "resume" ? cdAndRun(dir, kid === "start" ? "claude" : "claude --resume") : undefined;
 		const steps = claudeSteps(kid, { terminal: s.terminal ?? "antigravity", os: currentOs(), line, prompt: s.prompt, submit: s.submit });
 		if (!steps) {

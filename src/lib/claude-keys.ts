@@ -52,28 +52,13 @@ export function terminalApp(id: TerminalId | undefined, custom?: string): { name
 	return TERMINALS[id && id !== "custom" ? id : "antigravity"];
 }
 
-/** Keys that open a new terminal tab or window in each app before typing `claude`. */
-function newTerminalSteps(id: TerminalId, os: Os): Step[] {
-	switch (id) {
-		case "antigravity":
-		case "vscode":
-			return [{ chord: { key: "backtick", mods: ["ctrl", "shift"] } }, { delayMs: 800 }];
-		case "terminal":
-			// Terminal.app: new window. Windows Terminal: new tab.
-			return [os === "mac" ? { chord: { key: "n", mods: ["cmd"] } } : { chord: { key: "t", mods: ["ctrl", "shift"] } }, { delayMs: 700 }];
-		case "iterm":
-			return [os === "mac" ? { chord: { key: "t", mods: ["cmd"] } } : { chord: { key: "t", mods: ["ctrl", "shift"] } }, { delayMs: 700 }];
-		default:
-			// Unknown app: type into whatever has focus.
-			return [];
-	}
-}
-
-const slash = (cmd: string): Step[] => [{ text: cmd }, { delayMs: 150 }, { chord: { key: "enter" } }];
+/** Types a line into the focused terminal and presses Enter. */
+const typeAndEnter = (text: string): Step[] => [{ text }, { delayMs: 150 }, { chord: { key: "enter" } }];
 
 /**
- * The keystrokes for a key. `line` is the shell line for start/resume (already with `cd`),
- * `prompt` the saved prompt text.
+ * The keystrokes for a key, sent to the terminal that has focus in the app: every key that
+ * types text presses Enter after it (the saved prompt can opt out). `line` is the shell line
+ * for start/resume (already with `cd`), `prompt` the saved prompt text.
  */
 export function claudeSteps(
 	id: ClaudeKeyId,
@@ -90,16 +75,16 @@ export function claudeSteps(
 		case "clear":
 		case "model":
 		case "usage":
-			return slash(`/${id}`);
+			return typeAndEnter(`/${id}`);
 		case "start":
 		case "resume":
 			if (!opts.line) return undefined;
-			return [...newTerminalSteps(opts.terminal ?? "antigravity", opts.os), { text: opts.line }, { chord: { key: "enter" } }];
+			return typeAndEnter(opts.line);
 		case "prompt": {
 			// Newlines would submit early, so a multi-line prompt is typed as one line.
 			const text = (opts.prompt ?? "").replace(/\s*\r?\n\s*/g, " ").trim();
 			if (!text) return undefined;
-			return opts.submit === false ? [{ text }] : [{ text }, { delayMs: 150 }, { chord: { key: "enter" } }];
+			return opts.submit === false ? [{ text }] : typeAndEnter(text);
 		}
 	}
 }

@@ -61,10 +61,12 @@ test("Claude keys: keys, slash commands, start/resume and the saved prompt", () 
 	assert.equal(line, "cd 'C:\\code\\it''s'; claude --resume");
 	assert.equal(cdAndRun("/w/it's", "claude", "mac"), "cd '/w/it'\\''s' && claude");
 	assert.equal(cdAndRun(undefined, "claude", "mac"), "claude");
-	const start = claudeSteps("start", { terminal: "antigravity", os: "win", line });
-	assert.deepEqual(start.at(-2), { text: line });
-	assert.deepEqual(start[0], { chord: { key: "backtick", mods: ["ctrl", "shift"] } });
-	assert.deepEqual(claudeSteps("start", { terminal: "terminal", os: "mac", line })[0], { chord: { key: "n", mods: ["cmd"] } });
+	// Typed into the focused terminal, then Enter: no new terminal is opened, whatever the app.
+	const typed = [{ text: line }, { delayMs: 150 }, { chord: { key: "enter" } }];
+	assert.deepEqual(claudeSteps("start", { terminal: "antigravity", os: "win", line }), typed);
+	assert.deepEqual(claudeSteps("resume", { terminal: "terminal", os: "mac", line }), typed);
+	// Every key that types text presses Enter after it.
+	for (const id of ["compact", "clear", "model", "usage"]) assert.deepEqual(claudeSteps(id, { os: "win" }).at(-1), { chord: { key: "enter" } }, id);
 	assert.equal(claudeSteps("start", { os: "mac" }), undefined);
 
 	assert.equal(claudeSteps("prompt", { os: "mac", prompt: "  " }), undefined);

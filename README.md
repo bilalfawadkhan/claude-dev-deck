@@ -40,7 +40,7 @@ Status keys show a spinner while an agent works, **!** when it needs you, and a 
 | **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Cycles conversations / refresh |
 | **Antigravity Shortcut** | The shortcut's icon and the keys it presses | Brings Antigravity to the front (starting it if needed), then presses: new chat, agent panel, chats, previous / next chat, review artifacts, approve all, interrupt, model, Editor / Agent Manager or new terminal |
 | **Show More** / **Back** | Folder or back arrow in the page's colours | Opens the Antigravity, Claude Code or Next.js page, or returns to the Overview |
-| **Claude Code Key** | The key's icon and what it sends | In the terminal running Claude Code (Antigravity, Terminal, iTerm, VS Code or any app): approve (Enter), interrupt (Esc), mode (Shift+Tab), `/compact`, `/clear`, `/model`, `/usage` or a saved prompt. Start Claude and Resume open a new terminal in the active project and run `claude` / `claude --resume` |
+| **Claude Code Key** | The key's icon and what it sends | In the terminal running Claude Code (Antigravity, Terminal, iTerm, VS Code or any app): approve (Enter), interrupt (Esc), mode (Shift+Tab), or types `/compact`, `/clear`, `/model`, `/usage` or a saved prompt and presses Enter. Start Claude and Resume type `cd` to the active project and `claude` / `claude --resume`, then Enter. Everything goes to the terminal that has focus in the app, so click into it once |
 
 Every Claude key has an optional **Project filter** (part of the folder path), so you can give each repo its own key.
 
