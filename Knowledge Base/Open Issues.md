@@ -1,0 +1,99 @@
+# Open Issues
+
+Problems and unknowns in Antigravity Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
+
+Last updated 2026-12-10, at commit `6a8b518`.
+
+---
+
+## Bugs seen on the real device
+
+### 1. Slash-command keys may not submit (Model, and probably Compact, Clear, Usage)
+
+- **Seen:** pressing Model on the deck (Windows, focus in Claude Code inside Antigravity IDE) made the text `/model/model` arrive as a chat message, instead of opening the model picker. The plugin log shows four "claude model sent to Antigravity" entries at 00:06 on 2026-12-10, so the keys did reach the app.
+- **Likely cause (not yet confirmed):** typing `/model` opens Claude Code's slash-command menu, and the Enter sent 150 ms later completes the menu entry rather than running the command. A second press then appends another `/model`, and a later Enter submits the whole line as a message.
+- **Ideas to try:** a longer pause before Enter, sending Enter twice, or clearing the input line (Esc or Ctrl+U) before typing.
+
+### 2. Updates to the plugin don't install over the old one
+
+- The plugin version is still `0.1.0`. On 2026-12-09 three opened updates were not picked up, and the device kept the first build from 2026-12-07 until the package was installed again. The cause isn't confirmed; the unchanged version number is a likely one.
+- **Fix:** raise the version in `manifest.json` (and `package.json`) with every package, or develop with `streamdeck link` plus `npm run watch`.
+- Reinstalling may offer the four profiles again, and accepting could create duplicates.
+
+## Not confirmed yet
+
+### 3. Plan limit has never shown real data
+
+- It reads `rate_limits` from Claude Code's status line JSON. Only Pro and Max plans get it, and only after the first reply in a session.
+- One report says `rate_limits` was missing on Claude Code v2.1.96 ([anthropics/claude-code#45133](https://github.com/anthropics/claude-code/issues/45133)).
+- To check on the real machine: press the Plan limit key while it says **Set up**, restart Claude Code, send a message, and see if `~/.claude/streamdeck/plan.json` appears.
+- Anyone with their own status line gets no data (the key says **see README**) unless their script passes its input on to ours.
+
+### 4. Guessed Antigravity shortcuts
+
+These have no documented shortcut and are guesses. Each needs testing in Antigravity IDE (each key's **Custom keys** setting can override it):
+
+| Key | Guess |
+| --- | --- |
+| Review artifacts | Ctrl+R |
+| Approve all | Ctrl/Cmd+Enter |
+| Interrupt | Esc |
+| Model | Ctrl/Cmd+Alt+. |
+| New terminal (used by `next dev` / `next start`) | Ctrl+Shift+` |
+
+The documented ones (New chat, Agent panel, Chats, Prev/Next chat, Editor/Manager) also still need a press-test on the device.
+
+### 5. Show more and Back on the device
+
+The profiles imported into the Stream Deck app, and switching works against the fake Stream Deck, but nobody has yet pressed Show more and Back on the real device.
+
+### 6. Antigravity hooks in the real app
+
+- Not yet confirmed that Antigravity IDE runs the hooks and the Status and Need you keys change.
+- "Needs you" is a guess from timing: a tool call with no result after about 3 seconds. A long-running tool can look like "needs you".
+- A forum post says `Stop` and `PostToolUse` don't fire in IDE 1.107 on Windows. The staleness timeout covers it, but keys may then sit on "working" for a while.
+
+### 7. macOS has never been tested
+
+- The macOS app name "Antigravity" is a guess (on Windows it turned out to be "Antigravity IDE").
+- The Accessibility permission flow, the AppleScript key sending and `open -a` app launching are untested.
+
+## Missing features
+
+### 8. Antigravity Quota
+
+No source found. The key shows "?".
+
+### 9. Bring to front icon
+
+Uses a generic icon. Hunter hasn't confirmed which icon to use.
+
+## Limits by design (worth knowing)
+
+### 10. Keys type into whatever has focus
+
+The Claude Code keys type into whichever pane has focus in Antigravity IDE (on request, they assume the Claude Code terminal is focused). If the editor or the agent chat has focus, the text goes there instead.
+
+### 11. Start Claude and Resume in a busy terminal
+
+They now type `cd '<project>'; claude` into the focused terminal. If Claude Code is already running there, that line is sent to Claude as a message.
+
+### 12. `next dev` / `next start` still open a new terminal
+
+Unlike the Claude Code keys, these still press Ctrl+Shift+` to open a new terminal in Antigravity first. Decide whether they should also type into the focused terminal.
+
+### 13. Windows focus can be refused
+
+Windows sometimes stops a background app from taking focus. The key then shows **Click Antigravity**, and you click the window and press again.
+
+### 14. Windows has no Cmd key
+
+SendKeys cannot press the Windows key, so every Cmd shortcut is sent as Ctrl on Windows.
+
+### 15. Starting Antigravity when it's closed (Windows)
+
+The plugin only looks for the app in `%LOCALAPPDATA%\Programs\<name>` and `%ProgramFiles%\<name>`. Other install locations won't be started by the Bring to front key.
+
+## Housekeeping
+
+- `npm run images` changes `imgs/plugin/marketplace@2x.png` slightly on every run; it is reverted before each commit.
