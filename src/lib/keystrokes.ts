@@ -4,9 +4,10 @@
  *   macOS:   AppleScript through /usr/bin/osascript and System Events. The plugin runs as a
  *            child of the Stream Deck app, so macOS asks for Accessibility permission for
  *            "Elgato Stream Deck". Until it is granted, sends fail with reason "permission".
- *   Windows: PowerShell restores and focuses the app's main window (SetForegroundWindow,
- *            with the Alt-key trick so a background process may take focus), then uses
- *            WScript.Shell SendKeys.
+ *   Windows: PowerShell restores and focuses the app's main window (skipped when it is
+ *            already in front; otherwise SetForegroundWindow with AttachThreadInput, so a
+ *            background process may take focus), then uses WScript.Shell SendKeys. No Alt
+ *            tap: in VS Code based apps it focuses the menu bar and eats the typed text.
  *
  * Full paths are used for osascript and powershell.exe because Stream Deck starts plugins
  * with a minimal environment. Set DEV_DECK_NO_KEYSTROKES=1 to disable sending (tests).
@@ -121,7 +122,10 @@ public static class DevDeckWin {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
-  [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr p);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint a, uint b, bool attach);
 }
 "@
 $p = $null
@@ -133,11 +137,20 @@ foreach ($name in ($env:DD_PROCESS -split [char]10)) {
 if (-not $p) { exit 3 }
 $h = $p.MainWindowHandle
 if ([DevDeckWin]::IsIconic($h)) { [DevDeckWin]::ShowWindow($h, 9) | Out-Null }
-[DevDeckWin]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
-[DevDeckWin]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
-[DevDeckWin]::SetForegroundWindow($h) | Out-Null
-Start-Sleep -Milliseconds 200
-if ([DevDeckWin]::GetForegroundWindow() -ne $h) { exit 4 }
+if ([DevDeckWin]::GetForegroundWindow() -ne $h) {
+  # Share input with the foreground window's thread so Windows lets us take focus. No Alt tap:
+  # in VS Code based apps a lone Alt focuses the menu bar and swallows the first typed keys.
+  $fg = [DevDeckWin]::GetForegroundWindow()
+  $me = [DevDeckWin]::GetCurrentThreadId()
+  $them = [DevDeckWin]::GetWindowThreadProcessId($fg, [IntPtr]::Zero)
+  $attached = ($them -ne 0) -and ($them -ne $me) -and [DevDeckWin]::AttachThreadInput($me, $them, $true)
+  [DevDeckWin]::BringWindowToTop($h) | Out-Null
+  [DevDeckWin]::SetForegroundWindow($h) | Out-Null
+  if ($attached) { [DevDeckWin]::AttachThreadInput($me, $them, $false) | Out-Null }
+  # Give the app time to put focus back on its focused pane before typing.
+  Start-Sleep -Milliseconds 300
+  if ([DevDeckWin]::GetForegroundWindow() -ne $h) { exit 4 }
+}
 $ws = New-Object -ComObject WScript.Shell
 foreach ($k in ($env:DD_KEYS -split [char]10)) {
   if ($k -like 'sleep:*') { Start-Sleep -Milliseconds ([int]$k.Substring(6)) }

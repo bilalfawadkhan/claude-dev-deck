@@ -2,7 +2,7 @@
 
 The requirements for Antigravity Dev Deck, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
 
-Last updated 2026-12-10, at commit `6a8b518`.
+Last updated 2026-12-10, at commit `5d88008` + the Alt-tap fix.
 
 **Tags**
 
@@ -80,7 +80,7 @@ Last updated 2026-12-10, at commit `6a8b518`.
 | Back, Status, Need you, Context gauge | Done |
 | Plan limit gauge | Done **`[NEEDS CHECK]`** (no real plan data seen yet, see section 6) |
 | Approve (Enter), Interrupt (Esc), Mode (Shift+Tab) | Done |
-| Compact, Clear, Model, Usage: type the slash command and press Enter | Done **`[NEEDS CHECK]`** (see Open Issues: the Enter after a slash command may not submit) |
+| Compact, Clear, Model, Usage: type the slash command and press Enter | Done **`[NEEDS CHECK]`** (see Open Issues 1: the start of the typed text was lost on Windows, fixed 2026-12-10) |
 | Start Claude / Resume run `claude` / `claude --resume` in the active project | Done. **Changed on request (2026-12-09):** typed into the focused terminal instead of opening a new one |
 | Saved prompt types a configured prompt (and Enter, unless turned off) | Done |
 

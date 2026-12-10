@@ -2,18 +2,20 @@
 
 Problems and unknowns in Antigravity Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
-Last updated 2026-12-10, at commit `6a8b518`.
+Last updated 2026-12-10, at commit `5d88008` + the Alt-tap fix.
 
 ---
 
 ## Bugs seen on the real device
 
-### 1. Slash-command keys may not submit (Model, and probably Compact, Clear, Usage) — fixed, needs a device check
+### 1. Claude Code keys lose typed text or don't submit (Model, Usage, Resume, ...) — fixed, needs a device check
 
 - **Seen:** pressing Model on the deck (Windows, focus in Claude Code inside Antigravity IDE) made the text `/model/model` arrive as a chat message, instead of opening the model picker.
 - **Cause (found 2026-12-10):** a double press. The plugin log has two Model sends finishing 109 ms apart (00:06:29.229 and 00:06:29.338), and Claude Code's transcript has `/model/model` submitted at 00:06:29.225, between them. Each send starts its own PowerShell, so the two ran at the same time and their keystrokes interleaved: `/model`, `/model`, then Enter. A send takes about a second to start, which makes the key feel slow and invites the second press.
 - **Fix:** sends now run one at a time (`oneAtATime` in `src/lib/keystrokes.ts`), and a second press of the same key while its send is running is ignored (`ShortcutKey.press`). The pause before Enter was also raised from 150 to 300 ms, so Claude Code's slash-command menu has opened before Enter arrives (a precaution).
-- **Still to check:** press Model, Compact, Clear and Usage on the device, including a quick double press.
+- **Second cause (found 2026-12-10, 07:21):** Usage sent `/usage` + Enter, and Claude Code got the message `ge`. The first keys were eaten by Antigravity's menu bar: before focusing the window, the Windows send tapped Alt (a trick that lets a background process take focus), and in VS Code based apps a lone Alt focuses the menu bar (`window.customMenuBarAltFocus`, on by default). This was probably also why Resume (07:21:13) never reached Claude.
+- **Fix:** no more Alt tap. If the app is already in front, which is normal when pressing a deck key, the send doesn't touch focus at all. Otherwise it uses `AttachThreadInput` + `SetForegroundWindow` and waits 300 ms before typing (`WIN_SCRIPT` in `src/lib/keystrokes.ts`).
+- **Still to check:** press Model, Compact, Clear, Usage, Resume and Saved prompt on the device with Claude Code's terminal focused (including a quick double press), and once with another app in front.
 
 ### 2. Updates to the plugin don't install over the old one
 
