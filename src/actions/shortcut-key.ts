@@ -16,6 +16,8 @@ export const NOTICE_MS = 15_000;
 export abstract class ShortcutKey<T extends JsonObject> extends LiveAction<T> {
 	protected notices = new Map<string, { text: string; at: number }>();
 	private clearTimers = new Map<string, NodeJS.Timeout>();
+	/** Keys whose press is still being sent. */
+	private sending = new Set<string>();
 
 	/** The notice for a key, while it is fresh. */
 	protected notice(id: string): string | undefined {
@@ -43,6 +45,10 @@ export abstract class ShortcutKey<T extends JsonObject> extends LiveAction<T> {
 	/**
 	 * Focuses `app` and sends `steps`. With `launch`, an app that is not running is started
 	 * first (and the steps are sent once it has had time to open).
+	 *
+	 * A send takes a second or so (PowerShell or osascript has to start), which invites a
+	 * second press. Pressing the same key again before its send is done is ignored, so the
+	 * text is not typed twice. Returns undefined for an ignored press.
 	 */
 	protected async press(
 		ev: KeyDownEvent<T>,
@@ -50,6 +56,26 @@ export abstract class ShortcutKey<T extends JsonObject> extends LiveAction<T> {
 		steps: Step[],
 		what: string,
 		opts: { launch?: boolean } = {},
+	): Promise<SendResult | undefined> {
+		const id = ev.action.id;
+		if (this.sending.has(id)) {
+			streamDeck.logger.info(`[${what}] ignored: the previous press is still being sent`);
+			return undefined;
+		}
+		this.sending.add(id);
+		try {
+			return await this.send(ev, target, steps, what, opts);
+		} finally {
+			this.sending.delete(id);
+		}
+	}
+
+	private async send(
+		ev: KeyDownEvent<T>,
+		target: { name: string; app: AppTarget },
+		steps: Step[],
+		what: string,
+		opts: { launch?: boolean },
 	): Promise<SendResult> {
 		let result = await sendToApp(target.app, steps);
 		if (!result.ok && result.reason === "not-running" && opts.launch && (await launchApp(target.app))) {

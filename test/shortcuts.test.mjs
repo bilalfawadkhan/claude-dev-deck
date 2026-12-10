@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { ANTIGRAVITY_APP, chordLabel, parseChord, shortcut, shortcutLabel, SHORTCUT_IDS, SHORTCUTS } from "../src/lib/antigravity-shortcuts.ts";
 import { CLAUDE_KEY_IDS, claudeSteps, terminalApp } from "../src/lib/claude-keys.ts";
-import { appleScript, cdAndRun, NAMED_KEYS, noticeFor, sendKeysList, winNames } from "../src/lib/keystrokes.ts";
+import { appleScript, cdAndRun, NAMED_KEYS, noticeFor, oneAtATime, sendKeysList, winNames } from "../src/lib/keystrokes.ts";
 import { ICONS } from "../src/lib/render.ts";
 
 test("every Antigravity shortcut has keys for both OS (except bring to front) and a source note", () => {
@@ -55,14 +55,14 @@ test("Claude keys: keys, slash commands, start/resume and the saved prompt", () 
 	for (const id of CLAUDE_KEY_IDS) assert.ok(id === "start" || id === "resume" || id === "prompt" || claudeSteps(id, { os: "mac" }), id);
 	assert.deepEqual(claudeSteps("approve", { os: "win" }), [{ chord: { key: "enter" } }]);
 	assert.deepEqual(claudeSteps("mode", { os: "win" }), [{ chord: { key: "tab", mods: ["shift"] } }]);
-	assert.deepEqual(sendKeysList(claudeSteps("compact", { os: "win" })), ["/compact", "sleep:150", "{ENTER}"]);
+	assert.deepEqual(sendKeysList(claudeSteps("compact", { os: "win" })), ["/compact", "sleep:300", "{ENTER}"]);
 
 	const line = cdAndRun("C:\\code\\it's", "claude --resume", "win");
 	assert.equal(line, "cd 'C:\\code\\it''s'; claude --resume");
 	assert.equal(cdAndRun("/w/it's", "claude", "mac"), "cd '/w/it'\\''s' && claude");
 	assert.equal(cdAndRun(undefined, "claude", "mac"), "claude");
 	// Typed into the focused terminal, then Enter: no new terminal is opened, whatever the app.
-	const typed = [{ text: line }, { delayMs: 150 }, { chord: { key: "enter" } }];
+	const typed = [{ text: line }, { delayMs: 300 }, { chord: { key: "enter" } }];
 	assert.deepEqual(claudeSteps("start", { terminal: "antigravity", os: "win", line }), typed);
 	assert.deepEqual(claudeSteps("resume", { terminal: "terminal", os: "mac", line }), typed);
 	// Every key that types text presses Enter after it.
@@ -92,4 +92,21 @@ test("Antigravity is found by its Windows process name, Antigravity IDE first", 
 	assert.deepEqual(winNames(ANTIGRAVITY_APP), ["Antigravity IDE", "Antigravity"]);
 	assert.deepEqual(winNames(terminalApp("antigravity").app), winNames(ANTIGRAVITY_APP), "Claude keys in Antigravity use the same names");
 	assert.deepEqual(winNames({ mac: "Code", win: "Code" }), ["Code"]);
+});
+
+test("sends run one at a time, so a double press can't interleave keystrokes", async () => {
+	const serial = oneAtATime();
+	const log = [];
+	const task = (name, ms, fail) => () =>
+		new Promise((resolve, reject) => {
+			log.push(`start ${name}`);
+			setTimeout(() => {
+				log.push(`end ${name}`);
+				fail ? reject(new Error(name)) : resolve(name);
+			}, ms);
+		});
+	// The first is slowest and the second fails: the order still holds and the queue goes on.
+	const results = await Promise.allSettled([serial(task("a", 30)), serial(task("b", 5, true)), serial(task("c", 1))]);
+	assert.deepEqual(log, ["start a", "end a", "start b", "end b", "start c", "end c"]);
+	assert.deepEqual(results.map((r) => r.status), ["fulfilled", "rejected", "fulfilled"]);
 });

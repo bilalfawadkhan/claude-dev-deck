@@ -157,8 +157,31 @@ function exec(file: string, args: string[], env?: NodeJS.ProcessEnv): Promise<{ 
 	});
 }
 
-/** Focuses the app (without launching it) and sends the steps. */
-export async function sendToApp(app: AppTarget, steps: Step[]): Promise<SendResult> {
+/** Returns a runner that starts each task only after the previous one has settled. */
+export function oneAtATime(): <R>(task: () => Promise<R>) => Promise<R> {
+	let last: Promise<unknown> = Promise.resolve();
+	return (task) => {
+		const run = last.then(task);
+		last = run.catch(() => undefined);
+		return run;
+	};
+}
+
+const serial = oneAtATime();
+
+/**
+ * Focuses the app (without launching it) and sends the steps.
+ *
+ * Sends run one at a time. Two at once (a double press, or two keys pressed quickly) each
+ * start their own PowerShell or osascript, and their keystrokes interleave: two "/model"
+ * presses became "/model/model" in Claude Code. Queued, each send finishes, Enter included,
+ * before the next starts.
+ */
+export function sendToApp(app: AppTarget, steps: Step[]): Promise<SendResult> {
+	return serial(() => sendNow(app, steps));
+}
+
+async function sendNow(app: AppTarget, steps: Step[]): Promise<SendResult> {
 	if (process.env.DEV_DECK_NO_KEYSTROKES) return { ok: false, reason: "disabled", message: "Keystrokes are disabled (DEV_DECK_NO_KEYSTROKES)." };
 
 	if (process.platform === "darwin") {

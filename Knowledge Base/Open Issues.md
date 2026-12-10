@@ -8,11 +8,12 @@ Last updated 2026-12-10, at commit `6a8b518`.
 
 ## Bugs seen on the real device
 
-### 1. Slash-command keys may not submit (Model, and probably Compact, Clear, Usage)
+### 1. Slash-command keys may not submit (Model, and probably Compact, Clear, Usage) — fixed, needs a device check
 
-- **Seen:** pressing Model on the deck (Windows, focus in Claude Code inside Antigravity IDE) made the text `/model/model` arrive as a chat message, instead of opening the model picker. The plugin log shows four "claude model sent to Antigravity" entries at 00:06 on 2026-12-10, so the keys did reach the app.
-- **Likely cause (not yet confirmed):** typing `/model` opens Claude Code's slash-command menu, and the Enter sent 150 ms later completes the menu entry rather than running the command. A second press then appends another `/model`, and a later Enter submits the whole line as a message.
-- **Ideas to try:** a longer pause before Enter, sending Enter twice, or clearing the input line (Esc or Ctrl+U) before typing.
+- **Seen:** pressing Model on the deck (Windows, focus in Claude Code inside Antigravity IDE) made the text `/model/model` arrive as a chat message, instead of opening the model picker.
+- **Cause (found 2026-12-10):** a double press. The plugin log has two Model sends finishing 109 ms apart (00:06:29.229 and 00:06:29.338), and Claude Code's transcript has `/model/model` submitted at 00:06:29.225, between them. Each send starts its own PowerShell, so the two ran at the same time and their keystrokes interleaved: `/model`, `/model`, then Enter. A send takes about a second to start, which makes the key feel slow and invites the second press.
+- **Fix:** sends now run one at a time (`oneAtATime` in `src/lib/keystrokes.ts`), and a second press of the same key while its send is running is ignored (`ShortcutKey.press`). The pause before Enter was also raised from 150 to 300 ms, so Claude Code's slash-command menu has opened before Enter arrives (a precaution).
+- **Still to check:** press Model, Compact, Clear and Usage on the device, including a quick double press.
 
 ### 2. Updates to the plugin don't install over the old one
 

@@ -53,7 +53,8 @@ export function terminalApp(id: TerminalId | undefined, custom?: string): { name
 }
 
 /** Types a line into the focused terminal and presses Enter. */
-const typeAndEnter = (text: string): Step[] => [{ text }, { delayMs: 150 }, { chord: { key: "enter" } }];
+// 300 ms lets Claude Code's slash-command menu finish opening before Enter arrives.
+const typeAndEnter = (text: string): Step[] => [{ text }, { delayMs: 300 }, { chord: { key: "enter" } }];
 
 /**
  * The keystrokes for a key, sent to the terminal that has focus in the app: every key that
