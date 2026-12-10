@@ -94,6 +94,14 @@ SendKeys cannot press the Windows key, so every Cmd shortcut is sent as Ctrl on 
 
 The plugin only looks for the app in `%LOCALAPPDATA%\Programs\<name>` and `%ProgramFiles%\<name>`. Other install locations won't be started by the Bring to front key.
 
+### 16. Context gauge doesn't follow a chosen session
+
+The gauge shows the top-ranked session (needs you first, then working, then most recently active; optional Project filter), not a particular terminal or chat. With several sessions it jumps between them, and it doesn't follow the session picked on the Status key. Idea: make it follow the Status key's choice.
+
+### 17. Context window size is a setting, not detected
+
+The percentage uses the latest reply's tokens over 200k (or 1M if set). A 1M-context session on a 200k key shows the wrong percentage. Idea: use `context_window.used_percentage` from the status line JSON, which `hooks/claude-statusline.mjs` already receives.
+
 ## Housekeeping
 
 - `npm run images` changes `imgs/plugin/marketplace@2x.png` slightly on every run; it is reverted before each commit.
