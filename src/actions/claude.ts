@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { apply as applyHooks, isInstalled as hooksInstalled, statusLineState } from "../../hooks/install-hooks.mjs";
-import { claudeMonitor, currentWindow, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
+import { claudeMonitor, contextReading, currentWindow, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
 import { CLAUDE_COLORS as COLORS, type KeyImage, type StatusState, type Theme } from "../lib/render";
 import { formatCount, formatDuration, formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
@@ -204,14 +204,17 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 
 		switch (metric) {
 			case "context": {
-				const windowSize = Number(s.contextWindow) || 200_000;
-				if (!usage) return { kind: "gauge", title: "Context", subtitle: project || "no transcript" };
-				const used = usage.contextTokens ?? 0;
+				const reading = contextReading({
+					usedTokens: usage ? (usage.contextTokens ?? 0) : undefined,
+					setting: Number(s.contextWindow) || undefined,
+					exact: claudeMonitor.context(session.sessionId),
+				});
+				if (!reading) return { kind: "gauge", title: "Context", subtitle: project || "no transcript" };
 				return {
 					kind: "gauge",
-					percent: (used / windowSize) * 100,
+					percent: reading.percent,
 					title: "Context",
-					subtitle: `${formatCount(used)}/${formatCount(windowSize)}`,
+					subtitle: `${formatCount(reading.used)}/${formatCount(reading.size)}`,
 				};
 			}
 			case "tokens": {

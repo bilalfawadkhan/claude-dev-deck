@@ -4,9 +4,11 @@
 // Claude Code runs the status line command after each assistant message and passes the
 // session as JSON on stdin. For Pro and Max plans that JSON has `rate_limits` (the 5-hour
 // and weekly windows), the only place Claude Code gives out plan usage. We save it for the
-// Stream Deck plugin's Plan limit key:
+// Stream Deck plugin's Plan limit key, and each session's exact context use (with the real
+// window size, 200k or 1M) for the Context gauge:
 //
 //   ~/.claude/streamdeck/plan.json
+//   ~/.claude/streamdeck/context/<session_id>.json
 //
 // and print a short status line (model, folder, context, 5-hour use). Like the hook it has
 // no dependencies and always exits 0.
@@ -17,6 +19,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PLAN_FILE = process.env.DEV_DECK_PLAN_FILE || path.join(os.homedir(), ".claude", "streamdeck", "plan.json");
+const CONTEXT_DIR = process.env.DEV_DECK_CONTEXT_DIR || path.join(os.homedir(), ".claude", "streamdeck", "context");
+/** Context files of sessions not seen for this long are deleted. */
+const CONTEXT_KEEP_MS = 24 * 60 * 60 * 1000;
 
 /** Epoch ms from seconds, ms or an ISO string; undefined if unreadable. */
 function toMs(v) {
@@ -47,6 +52,38 @@ export function planFrom(input, now = Date.now()) {
 	return { fiveHour, sevenDay, updatedAt: now };
 }
 
+const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
+
+/**
+ * A session's context use from the status line input: percent used and the window size,
+ * or null without a session id or percentage. Exported for tests.
+ */
+export function contextFrom(input, now = Date.now()) {
+	const id = input?.session_id;
+	if (typeof id !== "string" || !/^[\w.-]+$/.test(id)) return null;
+	const c = input?.context_window;
+	const percent = num(c?.used_percentage);
+	if (!Number.isFinite(percent)) return null;
+	const size = num(c?.context_window_size);
+	return { sessionId: id, percent, windowSize: Number.isFinite(size) && size > 0 ? size : null, updatedAt: now };
+}
+
+function writeJson(file, value) {
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	const tmp = `${file}.${process.pid}.tmp`;
+	fs.writeFileSync(tmp, JSON.stringify(value));
+	fs.renameSync(tmp, file);
+}
+
+function pruneContext(now) {
+	for (const f of fs.readdirSync(CONTEXT_DIR)) {
+		const full = path.join(CONTEXT_DIR, f);
+		try {
+			if (now - fs.statSync(full).mtimeMs > CONTEXT_KEEP_MS) fs.rmSync(full, { force: true });
+		} catch {}
+	}
+}
+
 /** The text Claude Code shows under the prompt. Exported for tests. */
 export function statusText(input) {
 	const parts = [];
@@ -73,17 +110,20 @@ function readStdin() {
 
 async function main() {
 	const input = JSON.parse(await readStdin());
+	// The line is printed whatever happens to the files.
+	process.stdout.write(statusText(input));
+	const now = Date.now();
 	try {
-		const plan = planFrom(input);
-		if (plan) {
-			fs.mkdirSync(path.dirname(PLAN_FILE), { recursive: true });
-			const tmp = `${PLAN_FILE}.${process.pid}.tmp`;
-			fs.writeFileSync(tmp, JSON.stringify(plan));
-			fs.renameSync(tmp, PLAN_FILE);
+		const plan = planFrom(input, now);
+		if (plan) writeJson(PLAN_FILE, plan);
+	} catch {}
+	try {
+		const ctx = contextFrom(input, now);
+		if (ctx) {
+			writeJson(path.join(CONTEXT_DIR, `${ctx.sessionId}.json`), ctx);
+			pruneContext(now);
 		}
-	} finally {
-		process.stdout.write(statusText(input));
-	}
+	} catch {}
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

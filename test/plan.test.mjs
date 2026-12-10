@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { planFrom, statusText } from "../hooks/claude-statusline.mjs";
+import { contextFrom, planFrom, statusText } from "../hooks/claude-statusline.mjs";
 import { apply, statusLineState, STATUSLINE_MARKER, withOurHooks, withoutOurHooks } from "../hooks/install-hooks.mjs";
-import { currentWindow, untilReset } from "../src/lib/claude-monitor.ts";
+import { contextReading, currentWindow, untilReset } from "../src/lib/claude-monitor.ts";
 
 const HOOK = "/h/.claude/streamdeck/claude-hook.mjs";
 const LINE = "/h/.claude/streamdeck/claude-statusline.mjs";
@@ -101,4 +101,34 @@ test("untilReset is short", () => {
 	assert.equal(untilReset(45 * 60_000), "45m");
 	assert.equal(untilReset(2.5 * 3600_000), "2h");
 	assert.equal(untilReset(3 * 86400_000 + 5), "3d");
+});
+
+test("contextFrom saves the session's exact context use and window size", () => {
+	const c = contextFrom({ session_id: "abc-1", context_window: { used_percentage: 22.8, context_window_size: 1_000_000 } }, 7);
+	assert.deepEqual(c, { sessionId: "abc-1", percent: 22.8, windowSize: 1_000_000, updatedAt: 7 });
+	assert.equal(contextFrom({ session_id: "abc", context_window: { used_percentage: null } }), null);
+	assert.equal(contextFrom({ session_id: "../x", context_window: { used_percentage: 5 } }), null, "unsafe ids are refused");
+	assert.equal(contextFrom({ session_id: "a", context_window: { used_percentage: 5 } }).windowSize, null);
+});
+
+test("the status line script writes the context file", () => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "devdeck-ctx-"));
+	execFileSync(process.execPath, ["hooks/claude-statusline.mjs"], {
+		input: JSON.stringify({ session_id: "s9", context_window: { used_percentage: 23, context_window_size: 1_000_000 } }),
+		env: { ...process.env, DEV_DECK_CONTEXT_DIR: dir, DEV_DECK_PLAN_FILE: path.join(dir, "plan.json") },
+	});
+	assert.equal(JSON.parse(fs.readFileSync(path.join(dir, "s9.json"), "utf8")).windowSize, 1_000_000);
+});
+
+test("Context gauge: exact status line numbers win; a session over 200k means a 1M window", () => {
+	// The bug: 227.7k tokens on a 1M model showed 100% (227.7k / 200k).
+	const big = contextReading({ usedTokens: 227_700 });
+	assert.equal(big.size, 1_000_000);
+	assert.equal(Math.round(big.percent), 23);
+	assert.deepEqual(contextReading({ usedTokens: 125_000 }), { percent: 62.5, used: 125_000, size: 200_000 });
+	assert.equal(contextReading({ usedTokens: 500_000, setting: 1_000_000 }).percent, 50);
+	const exact = { percent: 23, windowSize: 1_000_000, updatedAt: 1 };
+	assert.deepEqual(contextReading({ usedTokens: 999, exact }), { percent: 23, used: 230_000, size: 1_000_000 });
+	assert.equal(contextReading({ exact: { percent: 40, windowSize: null, updatedAt: 1 } }).size, 200_000);
+	assert.equal(contextReading({}), undefined);
 });

@@ -41,6 +41,31 @@ export const STATE_DIR = process.env.DEV_DECK_STATE_DIR || path.join(os.homedir(
 /** Plan usage saved by hooks/claude-statusline.mjs (Pro and Max plans only). */
 export const PLAN_FILE = process.env.DEV_DECK_PLAN_FILE || path.join(os.homedir(), ".claude", "streamdeck", "plan.json");
 
+/** Each session's exact context use, saved by the status line. */
+export const CONTEXT_DIR = process.env.DEV_DECK_CONTEXT_DIR || path.join(os.homedir(), ".claude", "streamdeck", "context");
+
+export type SessionContext = { percent: number; windowSize: number | null; updatedAt: number };
+
+const SMALL_WINDOW = 200_000;
+const LARGE_WINDOW = 1_000_000;
+
+/**
+ * What the Context gauge shows. The status line's numbers are exact, window size included,
+ * so they win. Without them the percentage comes from the transcript's latest token count
+ * over the window size setting (200k by default); a session holding more tokens than that
+ * must have the 1M window, so it is used instead of pinning the gauge at 100%.
+ */
+export function contextReading(o: { usedTokens?: number; setting?: number; exact?: SessionContext | null }): { percent: number; used: number; size: number } | undefined {
+	const setting = o.setting && o.setting > 0 ? o.setting : SMALL_WINDOW;
+	if (o.exact) {
+		const size = o.exact.windowSize ?? setting;
+		return { percent: o.exact.percent, used: Math.round((o.exact.percent / 100) * size), size };
+	}
+	if (o.usedTokens === undefined) return undefined;
+	const size = o.usedTokens > setting ? Math.max(setting, LARGE_WINDOW) : setting;
+	return { percent: (o.usedTokens / size) * 100, used: o.usedTokens, size };
+}
+
 export type PlanWindow = { percent: number; resetsAt: number | null };
 export type PlanUsage = { fiveHour: PlanWindow | null; sevenDay: PlanWindow | null; updatedAt: number };
 
@@ -107,6 +132,16 @@ export class ClaudeMonitor extends EventEmitter {
 
 	list(): ClaudeSession[] {
 		return this.sessions;
+	}
+
+	/** A session's exact context use from the status line, or null if it never saved any. */
+	context(sessionId: string): SessionContext | null {
+		if (!/^[\w.-]+$/.test(sessionId)) return null;
+		try {
+			return JSON.parse(fs.readFileSync(path.join(CONTEXT_DIR, `${sessionId}.json`), "utf8")) as SessionContext;
+		} catch {
+			return null;
+		}
 	}
 
 	/** Latest plan usage, or undefined when the status line never saved any. */

@@ -99,9 +99,11 @@ The plugin only looks for the app in `%LOCALAPPDATA%\Programs\<name>` and `%Prog
 
 The gauge shows the top-ranked session (needs you first, then working, then most recently active; optional Project filter), not a particular terminal or chat. With several sessions it jumps between them, and it doesn't follow the session picked on the Status key. Idea: make it follow the Status key's choice.
 
-### 17. Context window size is a setting, not detected
+### 17. Context window size is a setting, not detected — fixed
 
-The percentage uses the latest reply's tokens over 200k (or 1M if set). A 1M-context session on a 200k key shows the wrong percentage. Idea: use `context_window.used_percentage` from the status line JSON, which `hooks/claude-statusline.mjs` already receives.
+- **Seen (2026-12-10):** the gauge stayed at 100% in a session using 227.7k of a 1M window (Opus 5.5), because it divided by the 200k default.
+- **Fix:** the status line now also saves each session's exact context percentage and window size (`~/.claude/streamdeck/context/<session_id>.json`), and the gauge uses them first. Without the status line, a session holding more than the set window size is read as a 1M window instead of pinning at 100% (`contextReading` in `src/lib/claude-monitor.ts`).
+- **Still to check:** on the device, after the status line is installed (press the Plan limit key while it shows **Set up**).
 
 ## Housekeeping
 

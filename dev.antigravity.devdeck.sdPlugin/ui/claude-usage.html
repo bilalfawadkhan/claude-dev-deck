@@ -24,10 +24,11 @@
 		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Plan limit: Claude Code only shares plan usage with its status line, so installing the hooks also sets the Dev Deck status line, unless you already have your own (it is never replaced). Press the key to switch between the 5-hour and weekly limit.</p>
 		<sdpi-item label="Context size">
 			<sdpi-select setting="contextWindow" default="200000">
-				<option value="200000">200k tokens</option>
+				<option value="200000">200k tokens (1M if a session is bigger)</option>
 				<option value="1000000">1M tokens</option>
 			</sdpi-select>
 		</sdpi-item>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Context size is only a fallback: with the Dev Deck status line installed, the gauge uses Claude Code's exact percentage and window size.</p>
 		<sdpi-item label="Project filter">
 			<sdpi-textfield setting="project" placeholder="optional, part of the folder path"></sdpi-textfield>
 		</sdpi-item>
