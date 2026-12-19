@@ -27,3 +27,4 @@ Elgato Stream Deck plugin (TypeScript, `@elgato/streamdeck` 3.0.7, SDKVersion 3,
 - Every new action needs a manifest entry, a PNG icon, and a property inspector if it has settings.
 - Hook installers must merge into the user's existing config and keep a backup.
 - Work through SPEC.md section 7 in order. Commit after each step once typecheck, tests and e2e pass.
+- Always update the plugin requirements and open issues in the "Knowledge Base" folder after every change.
