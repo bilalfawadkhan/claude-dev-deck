@@ -132,3 +132,15 @@ test("Context gauge: exact status line numbers win; a session over 200k means a 
 	assert.equal(contextReading({ exact: { percent: 40, windowSize: null, updatedAt: 1 } }).size, 200_000);
 	assert.equal(contextReading({}), undefined);
 });
+
+test("contextFrom also saves lines changed and cost, even without a context percentage", () => {
+	const c = contextFrom({ session_id: "s1", cost: { total_lines_added: 412, total_lines_removed: 87, total_cost_usd: 3.4 } }, 9);
+	assert.deepEqual(c, { sessionId: "s1", linesAdded: 412, linesRemoved: 87, costUsd: 3.4, updatedAt: 9 });
+	const both = contextFrom({ session_id: "s2", context_window: { used_percentage: 10 }, cost: { total_lines_added: 0, total_lines_removed: 0 } }, 1);
+	assert.equal(both.percent, 10);
+	assert.equal(both.linesAdded, 0);
+	assert.equal(both.costUsd, undefined, "no cost sent, none saved");
+	assert.equal(contextFrom({ session_id: "s3", cost: { total_lines_added: 5 } }), null, "half a lines pair is not saved");
+	// A file with lines but no percentage leaves the gauge on the transcript fallback.
+	assert.deepEqual(contextReading({ usedTokens: 100_000, exact: { linesAdded: 1, linesRemoved: 0, updatedAt: 1 } }), { percent: 50, used: 100_000, size: 200_000 });
+});

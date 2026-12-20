@@ -101,9 +101,9 @@ SendKeys cannot press the Windows key, so every Cmd shortcut is sent as Ctrl on 
 
 The plugin only looks for the app in `%LOCALAPPDATA%\Programs\<name>` and `%ProgramFiles%\<name>`. Other install locations won't be started by the Bring to front key.
 
-### 16. Context gauge doesn't follow a chosen session — to be fixed in step 3 (Session 1 / 2 setting)
+### 16. Context gauge doesn't follow a chosen session — fixed (2026-12-20, step 3)
 
-The gauge shows the top-ranked session (needs you first, then working, then most recently active; optional Project filter), not a particular terminal or chat. With several sessions it jumps between them, and it doesn't follow the session picked on the Status key. Idea: make it follow the Status key's choice.
+The gauge showed the top-ranked session, so with several sessions it jumped between them. **Fix:** every Claude key has a Session setting (Auto, or 1 to 4). Numbered keys count sessions from the oldest running one, so Status 2, Context 2, Tokens 2 and Need you 2 always show the same session. Auto keys keep the old behaviour.
 
 ### 17. Context window size is a setting, not detected — fixed
 
@@ -113,9 +113,17 @@ The gauge shows the top-ranked session (needs you first, then working, then most
 
 ## New with the status-keys-only rework
 
-### 18. Session 1 / 2 keys are not wired up yet
+### 18. Session 1 / 2 keys are not wired up yet — fixed (2026-12-20, step 3)
 
-The profile gives the Claude keys a `session` setting ("1" or "2"), but until step 3 the keys ignore it, so both columns show the top-ranked session, and Need you 1 / 2 count all sessions.
+The keys now read the `session` setting. Checked in the e2e run with two sessions in different folders, and after the first one ends (the second moves up to slot 1). **Still to check:** on the device.
+
+### 20. Lines changed and Session cost need the status line — needs check
+
+Claude Code only gives lines added and removed, and the cost, to a status line command. The Dev Deck status line now saves them per session. Until Claude Code restarts with the updated status line, or if someone else's status line is installed, these keys show **no data yet**. The cost is at API prices: on Pro and Max plans it is a measure of how heavy a session is, not money paid.
+
+### 21. Slots count from the oldest session
+
+A session that started earlier is always Session 1, even if it is idle in another folder. If an old idle session sits in slot 1, close it (or set the keys to Auto) to bring the busy one into slot 1.
 
 ### 19. Something on port 3000 shows as "next dev" running
 

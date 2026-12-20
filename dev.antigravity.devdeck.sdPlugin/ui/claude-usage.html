@@ -10,8 +10,11 @@
 			<sdpi-select setting="metric" default="context">
 				<option value="context">Context window used</option>
 				<option value="tokens">Total tokens</option>
+				<option value="lines">Lines changed</option>
+				<option value="mode">Permission mode</option>
 				<option value="tools">Tool calls</option>
 				<option value="time">Session time</option>
+				<option value="cost">Session cost (API price)</option>
 				<option value="plan">Plan limit (Pro and Max)</option>
 			</sdpi-select>
 		</sdpi-item>
@@ -21,7 +24,7 @@
 				<option value="7d">Weekly limit</option>
 			</sdpi-select>
 		</sdpi-item>
-		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Plan limit: Claude Code only shares plan usage with its status line, so installing the hooks also sets the Dev Deck status line, unless you already have your own (it is never replaced). Press the key to switch between the 5-hour and weekly limit.</p>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Plan limit: Claude Code only shares plan usage with its status line, so installing the hooks also sets the Dev Deck status line, unless you already have your own (it is never replaced). Lines changed, Session cost and the exact Context use come from the status line too. Pressing a plan limit key re-reads it; pressing any other key moves to the next thing to show.</p>
 		<sdpi-item label="Context size">
 			<sdpi-select setting="contextWindow" default="200000">
 				<option value="200000">200k tokens (1M if a session is bigger)</option>
@@ -29,6 +32,16 @@
 			</sdpi-select>
 		</sdpi-item>
 		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Context size is only a fallback: with the Dev Deck status line installed, the gauge uses Claude Code's exact percentage and window size.</p>
+		<sdpi-item label="Session">
+			<sdpi-select setting="session" default="">
+				<option value="">Auto (the one that needs you most)</option>
+				<option value="1">Session 1 (oldest running)</option>
+				<option value="2">Session 2</option>
+				<option value="3">Session 3</option>
+				<option value="4">Session 4</option>
+			</sdpi-select>
+		</sdpi-item>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">A numbered key stays on one Claude Code session, counting from the oldest running one. Give Status, Context, Tokens and Need you keys the same number to see one session across them. When a session ends, the later ones move up a number.</p>
 		<sdpi-item label="Project filter">
 			<sdpi-textfield setting="project" placeholder="optional, part of the folder path"></sdpi-textfield>
 		</sdpi-item>

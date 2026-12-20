@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { apply as applyHooks, isInstalled as hooksInstalled, statusLineState } from "../../hooks/install-hooks.mjs";
-import { claudeMonitor, contextReading, currentWindow, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
-import { CLAUDE_COLORS as COLORS, type KeyImage, type StatusState, type Theme } from "../lib/render";
-import { formatCount, formatDuration, formatElapsed } from "../lib/shell";
+import { claudeMonitor, contextReading, currentWindow, slotOrder, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
+import { AMBER, CLAUDE_COLORS as COLORS, DANGER, DONE, type KeyImage, type StatusState, type Theme } from "../lib/render";
+import { formatCost, formatCount, formatDuration, formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
 
 /** Path of the hook script shipped inside the .sdPlugin folder (copied there at build). */
@@ -24,12 +24,35 @@ const RING: Record<ClaudeState, StatusState> = {
 type FilterSettings = {
 	/** Only follow sessions whose folder path contains this text (empty = all). */
 	project?: string;
+	/**
+	 * "1" to "4": always follow that session, counting running sessions from the oldest
+	 * (see slotOrder). Empty or "auto": follow the session that needs you most.
+	 */
+	session?: string;
 };
 
 function filtered(project?: string): ClaudeSession[] {
 	const all = claudeMonitor.list();
 	const needle = project?.trim().toLowerCase();
 	return needle ? all.filter((s) => (s.cwd ?? "").toLowerCase().includes(needle)) : all;
+}
+
+/** The slot number of a key, or undefined for Auto. */
+export function slotOf(s: FilterSettings): number | undefined {
+	const n = Number(s.session);
+	return Number.isInteger(n) && n >= 1 && n <= 4 ? n : undefined;
+}
+
+/** The session a key follows: its slot, or in Auto the one that needs you most. */
+function pick(s: FilterSettings): { session?: ClaudeSession; slot?: number; count: number } {
+	const sessions = filtered(s.project);
+	const slot = slotOf(s);
+	return { session: slot ? slotOrder(sessions)[slot - 1] : sessions[0], slot, count: sessions.length };
+}
+
+/** "Context" on an Auto key, "Context 2" on a slot 2 key. */
+function numbered(title: string, slot?: number): string {
+	return slot ? `${title} ${slot}` : title;
 }
 
 /** Shared install flow for every Claude key: key press or property inspector button. */
@@ -95,18 +118,20 @@ abstract class ClaudeKey<T extends FilterSettings> extends LiveAction<T> {
 	}
 }
 
-type StatusSettings = FilterSettings & { index?: number };
+type StatusSettings = FilterSettings;
 
 /**
  * Live state of a Claude Code session: working / waiting for you / idle / error,
  * with the project, what it is doing right now and for how long.
- * Press to cycle through sessions when several are running.
+ * A numbered key (Session 1 to 4) stays on its session; an Auto key follows the session that
+ * needs you most, and a press cycles through sessions when several are running.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-status" })
 export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 	private selected = new Map<string, string>(); // key id -> session id
 
-	private current(id: string, s: StatusSettings): { session?: ClaudeSession; count: number } {
+	private current(id: string, s: StatusSettings): { session?: ClaudeSession; count: number; slot?: number } {
+		if (slotOf(s)) return pick(s);
 		const sessions = filtered(s.project);
 		const pinned = this.selected.get(id);
 		const session = sessions.find((x) => x.sessionId === pinned) ?? sessions[0];
@@ -115,8 +140,10 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 
 	protected view(id: string, s: StatusSettings): KeyImage {
 		if (this.needsSetup()) return setupView();
-		const { session, count } = this.current(id, s);
-		if (!session) return { kind: "status", state: "off", title: s.project || "Claude", subtitle: "No session" };
+		const { session, count, slot } = this.current(id, s);
+		if (!session) {
+			return { kind: "status", state: "off", title: s.project || numbered("Claude", slot), subtitle: "No session", badge: slot ? String(slot) : undefined };
+		}
 		const since = formatElapsed(Date.now() - session.stateSince);
 		// Waiting/error: say what it needs. Working: how long, then what. Idle: done how long ago.
 		const detail =
@@ -132,15 +159,15 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 			state: RING[session.state] ?? "idle",
 			title: session.project ?? "Claude",
 			subtitle: detail.trim().replace(/ ·$/, ""),
-			badge: count > 1 ? String(count) : undefined,
+			badge: slot ? String(slot) : count > 1 ? String(count) : undefined,
 		};
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<StatusSettings>): Promise<void> {
 		if (await this.setupPress(ev)) return;
 		const sessions = filtered(ev.payload.settings.project);
-		if (sessions.length < 2) {
-			// Single session: press re-reads state files right away.
+		if (sessions.length < 2 || slotOf(ev.payload.settings)) {
+			// One session, or a numbered key: a press re-reads the state files right away.
 			claudeMonitor.refresh();
 			this.refreshAll();
 			return;
@@ -153,31 +180,42 @@ export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 }
 
 /** "plan" is the plan limit gauge, fed by the Dev Deck status line (hooks/claude-statusline.mjs). */
-type UsageMetric = "context" | "tokens" | "tools" | "time" | "plan";
+type UsageMetric = "context" | "tokens" | "lines" | "mode" | "tools" | "time" | "cost" | "plan";
 type PlanWindowId = "5h" | "7d";
 type UsageSettings = FilterSettings & { metric?: UsageMetric; contextWindow?: string; planWindow?: PlanWindowId };
 
-const METRICS: UsageMetric[] = ["context", "tokens", "tools", "time"];
+/** What a press moves through, in order. The plan keys stay on their window. */
+const METRICS: UsageMetric[] = ["context", "tokens", "lines", "mode", "tools", "time", "cost"];
+
+/** How each permission mode shows on a Mode key. Bypass is red: Claude edits and runs without asking. */
+const MODES: Record<string, { glyph: string; accent: string; label: string; solid?: boolean }> = {
+	default: { glyph: "ASK", accent: COLORS.working, label: "asks first" },
+	plan: { glyph: "PLAN", accent: "#60a5fa", label: "plan mode" },
+	acceptEdits: { glyph: "EDIT", accent: COLORS.usage, label: "accept edits" },
+	auto: { glyph: "AUTO", accent: COLORS.tools, label: "auto mode" },
+	bypassPermissions: { glyph: "!!", accent: DANGER, label: "Bypass", solid: true },
+};
+
+function clock(ms: number): string {
+	const d = new Date(ms);
+	return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
 
 /**
- * Usage of the most relevant session: context window fill, total tokens,
- * tool calls or session time. Press to cycle the metric.
+ * One number about a session: context window fill, tokens, lines changed, permission mode,
+ * tool calls, session time or cost. Press to move to the next one. With metric "plan" the key
+ * is a fixed 5-hour or weekly plan limit gauge instead.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-usage" })
 export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 	private metricOverride = new Map<string, UsageMetric>();
-	private planOverride = new Map<string, PlanWindowId>();
-
-	private planWindow(id: string, s: UsageSettings): PlanWindowId {
-		return this.planOverride.get(id) ?? (s.planWindow === "7d" ? "7d" : "5h");
-	}
 
 	/**
 	 * Plan usage: the 5-hour or weekly window. Claude Code only gives it to a status line
 	 * command, so with someone else's status line, or on an API key, there is nothing to show.
 	 */
-	private planView(id: string, s: UsageSettings): KeyImage {
-		const which = this.planWindow(id, s);
+	private planView(s: UsageSettings): KeyImage {
+		const which: PlanWindowId = s.planWindow === "7d" ? "7d" : "5h";
 		const title = which === "5h" ? "5h limit" : "Week limit";
 		const plan = claudeMonitor.plan();
 		if (!plan) {
@@ -191,64 +229,68 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 
 	protected view(id: string, s: UsageSettings): KeyImage {
 		if (this.needsSetup()) return setupView();
-		const session = filtered(s.project)[0];
 		const metric = this.metricOverride.get(id) ?? s.metric ?? "context";
-		if (metric === "plan") return this.planView(id, s);
+		if (metric === "plan") return this.planView(s);
+		const { session, slot } = pick(s);
+		const title = numbered(metricLabel(metric), slot);
 		if (!session) {
-			return metric === "context"
-				? { kind: "gauge", title: "Context", subtitle: "No session" }
-				: { accent: COLORS.off, glyph: "–", title: metricLabel(metric), subtitle: "No session" };
+			if (metric === "context") return { kind: "gauge", title, subtitle: "No session" };
+			if (metric === "lines") return { kind: "lines", title };
+			return { accent: COLORS.off, glyph: "–", title, subtitle: "No session" };
 		}
-		const usage = claudeMonitor.usage(session);
 		const project = session.project ?? "";
+		const saved = claudeMonitor.context(session.sessionId);
 
 		switch (metric) {
 			case "context": {
+				const usage = claudeMonitor.usage(session);
 				const reading = contextReading({
 					usedTokens: usage ? (usage.contextTokens ?? 0) : undefined,
 					setting: Number(s.contextWindow) || undefined,
-					exact: claudeMonitor.context(session.sessionId),
+					exact: saved,
 				});
-				if (!reading) return { kind: "gauge", title: "Context", subtitle: project || "no transcript" };
-				return {
-					kind: "gauge",
-					percent: reading.percent,
-					title: "Context",
-					subtitle: `${formatCount(reading.used)}/${formatCount(reading.size)}`,
-				};
+				if (!reading) return { kind: "gauge", title, subtitle: project || "no transcript" };
+				return { kind: "gauge", percent: reading.percent, title, subtitle: `${formatCount(reading.used)}/${formatCount(reading.size)}` };
 			}
 			case "tokens": {
-				const total = usage
-					? usage.inputTokens + usage.outputTokens + usage.cacheReadTokens + usage.cacheWriteTokens
-					: 0;
-				return {
-					accent: COLORS.tokens,
-					glyph: formatCount(total),
-					title: "Tokens",
-					subtitle: usage ? `out ${formatCount(usage.outputTokens)}` : project,
-				};
+				const usage = claudeMonitor.usage(session);
+				const total = usage ? usage.inputTokens + usage.outputTokens + usage.cacheReadTokens + usage.cacheWriteTokens : 0;
+				return { accent: COLORS.tokens, glyph: formatCount(total), title, subtitle: project || (usage ? `out ${formatCount(usage.outputTokens)}` : "") };
+			}
+			case "lines":
+				return saved?.linesAdded === undefined
+					? { kind: "lines", title, subtitle: "no data yet" }
+					: { kind: "lines", title: project || title, added: saved.linesAdded, removed: saved.linesRemoved ?? 0 };
+			case "mode": {
+				const m = session.permissionMode ? MODES[session.permissionMode] : undefined;
+				if (!m) return { accent: COLORS.off, glyph: "?", title, subtitle: session.permissionMode || project };
+				return { accent: m.accent, glyph: m.glyph, solid: m.solid, title, subtitle: m.label };
 			}
 			case "tools":
-				return { accent: COLORS.tools, glyph: String(session.toolCount ?? 0), title: "Tool calls", subtitle: project };
+				return { accent: COLORS.tools, glyph: String(session.toolCount ?? 0), title, subtitle: project };
 			case "time":
 				return {
 					accent: COLORS.time,
 					glyph: formatDuration(Date.now() - session.startedAt).replace(/ \d+s$/, ""),
-					title: "Session",
-					subtitle: project,
+					title,
+					subtitle: `since ${clock(session.startedAt)}`,
 				};
+			case "cost":
+				return saved?.costUsd === undefined
+					? { accent: COLORS.off, glyph: "$–", title, subtitle: "no data yet" }
+					: { accent: COLORS.usage, glyph: formatCost(saved.costUsd), title, subtitle: "API price" };
 		}
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<UsageSettings>): Promise<void> {
 		if (await this.setupPress(ev)) return;
 		if (ev.payload.settings.metric === "plan") {
-			// No status line yet: add it (with the hooks). Otherwise switch 5-hour / weekly.
+			// No status line yet: add it (with the hooks). Otherwise re-read the files now.
 			if (!claudeMonitor.plan() && statusLineState() === "none") {
 				const msg = await installHooks();
 				await (msg.startsWith("Installed") ? ev.action.showOk() : ev.action.showAlert());
 			} else {
-				this.planOverride.set(ev.action.id, this.planWindow(ev.action.id, ev.payload.settings) === "5h" ? "7d" : "5h");
+				claudeMonitor.refresh();
 			}
 			this.refresh(ev.action.id);
 			return;
@@ -260,17 +302,20 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 }
 
 function metricLabel(m: UsageMetric): string {
-	return { context: "Context", tokens: "Tokens", tools: "Tool calls", time: "Session", plan: "Plan limit" }[m];
+	return { context: "Context", tokens: "Tokens", lines: "Lines", mode: "Mode", tools: "Tool calls", time: "Session", cost: "Cost", plan: "Plan limit" }[m];
 }
 
 /**
- * "Need you" counter: how many Claude Code sessions are waiting for approval or input.
- * Turns amber above 0; at 0 it says how many are working.
+ * "Need you". On an Auto key: how many Claude Code sessions are waiting for approval or input,
+ * amber above 0, and at 0 how many are working. On a numbered key (Session 1 to 4): a flag for
+ * that one session, green "OK" or amber "!" with what it is asking for.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-overview" })
 export class ClaudeOverviewAction extends ClaudeKey<FilterSettings> {
 	protected view(_id: string, s: FilterSettings): KeyImage {
 		if (this.needsSetup()) return setupView();
+		const slot = slotOf(s);
+		if (slot) return this.flag(s, slot);
 		const sessions = filtered(s.project);
 		const waiting = sessions.filter((x) => x.state === "waiting" || x.state === "error").length;
 		const working = sessions.filter((x) => x.state === "working" || x.state === "compacting").length;
@@ -285,6 +330,16 @@ export class ClaudeOverviewAction extends ClaudeKey<FilterSettings> {
 			title: "Need you",
 			subtitle: !sessions.length ? "No sessions" : working ? `${working} working` : "all clear",
 		};
+	}
+
+	private flag(s: FilterSettings, slot: number): KeyImage {
+		const { session } = pick(s);
+		const title = numbered("Need you", slot);
+		if (!session) return { accent: COLORS.off, glyph: "–", title, subtitle: "No session" };
+		if (session.state === "waiting" || session.state === "error") {
+			return { accent: AMBER, glyph: "!", solid: true, title: session.project ?? title, subtitle: session.detail || "Needs you" };
+		}
+		return { accent: DONE, glyph: "OK", title, subtitle: session.project ?? "" };
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<FilterSettings>): Promise<void> {

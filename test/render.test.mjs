@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AMBER, GAUGE_COLORS, gaugeColor, renderKey, renderKeySvg, statusColor } from "../src/lib/render.ts";
+import { AMBER, GAUGE_COLORS, gaugeColor, LINES_COLORS, renderKey, renderKeySvg, shortCount, statusColor } from "../src/lib/render.ts";
 
 const all = [
 	{ accent: "#a78bfa", glyph: "git", title: "main", subtitle: "↑1", badge: "3" },
@@ -13,6 +13,9 @@ const all = [
 	{ kind: "gauge", title: "Plan limit" },
 	{ kind: "counter", count: 3, theme: "claude" },
 	{ kind: "back", theme: "claude" },
+	{ kind: "lines", theme: "claude", title: "shop-api", added: 412, removed: 87 },
+	{ kind: "lines", theme: "claude", title: "shop-api", added: 0, removed: 0 },
+	{ kind: "lines", theme: "claude", title: "Lines 1" },
 ];
 
 test("every key kind is a 144x144 SVG with no filters", () => {
@@ -73,4 +76,19 @@ test("text is escaped and the data URL decodes back to the SVG", () => {
 	const url = renderKey(k);
 	assert.ok(url.startsWith("data:image/svg+xml;charset=utf8,"));
 	assert.equal(decodeURIComponent(url.split(",")[1]), svg);
+});
+
+test("lines changed: green added half over red removed half, dimmed without numbers", () => {
+	const svg = renderKeySvg({ kind: "lines", theme: "claude", title: "shop-api", added: 12_400, removed: 87 });
+	assert.ok(svg.indexOf(LINES_COLORS.added) < svg.indexOf(LINES_COLORS.removed), "green is drawn on top half first");
+	assert.match(svg, />\+12\.4k</);
+	assert.match(svg, />\u221287</);
+	assert.match(svg, />shop-api</);
+	const off = renderKeySvg({ kind: "lines", theme: "claude", title: "Lines 1" });
+	assert.doesNotMatch(off, new RegExp(LINES_COLORS.added));
+	assert.match(off, />no session</);
+	assert.match(renderKeySvg({ kind: "lines", theme: "claude", added: 0, removed: 0 }), />no changes</);
+	assert.equal(shortCount(999), "999");
+	assert.equal(shortCount(124_000), "124k");
+	assert.equal(shortCount(1_200_000), "1.2M");
 });

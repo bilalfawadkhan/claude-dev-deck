@@ -4,7 +4,7 @@ The requirements for Antigravity Dev Deck, taken from `SPEC.md`, with where each
 
 Last updated 2026-12-20, step 1 of the status-keys-only rework.
 
-> **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (Session 1/2, Need you per session, Lines changed, Mode, Tool calls, Session time, Session cost), step 4 single profile (done early, in step 1), step 5 docs, then version 0.1.1.
+> **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs, then version 0.1.1.
 
 **Tags**
 
@@ -21,7 +21,7 @@ Last updated 2026-12-20, step 1 of the status-keys-only rework.
 | Free, open source (MIT) Stream Deck plugin | Done |
 | Live status for Antigravity and Claude Code: working, needs you, done, usage | Done |
 | Status keys only: no key sends keystrokes or runs commands (changed 2026-12-20) | Done |
-| Two Claude Code sessions side by side (Session 1 / 2), each with its own Need you | **`[NOT YET]`** Step 3 |
+| Two Claude Code sessions side by side (Session 1 / 2), each with its own Need you | Done (step 3). **`[NEEDS CHECK]`** on the device |
 | Next.js server status (port up or down, uptime) | Done |
 | ~~Common Antigravity and Claude Code shortcuts on keys~~ | **`[REMOVED]`** 2026-12-20 |
 | ~~Next.js commands on keys~~ | **`[REMOVED]`** 2026-12-20 |
@@ -47,7 +47,7 @@ Last updated 2026-12-20, step 1 of the status-keys-only rework.
 | Colours: Claude coral `#e8875f`, Antigravity blue `#3186FF` with light blue edge, Needs-you amber `#f5b041`, Dev keys neutral/cool | Done |
 | `npm run images` builds the static PNGs from the same renderer | Done |
 | Key types: live status, toggle, gauge, counter, back, glyph (shortcut and folder removed 2026-12-20) | Done |
-| Lines changed key: "split halves" design, green top half (+added), red bottom half (−removed), folder name in a coral pill. Approved 2026-12-20; design files in `docs/design/lines-changed/` | **`[NOT YET]`** Step 3 |
+| Lines changed key: "split halves" design, green top half (+added), red bottom half (−removed), folder name in a coral pill. Approved 2026-12-20; design files in `docs/design/lines-changed/` | Done (step 3): `kind: "lines"` in `render.ts` |
 | Gauge fills the key; name, percentage and reset time or amount inside the ring | Done. Percentage made smaller and the detail line larger on request (2026-12-08) |
 | Gauge colours: green under 70%, yellow 70 to 89%, red 90%+, faint three-zone track | Done |
 
@@ -66,10 +66,10 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | One profile shipped in the manifest | Done |
 | Back returns to the previous profile (`switchToProfile` with no name) | Done **`[NEEDS CHECK]`** on the device |
 | Next.js server and Port keys: one action, port and label settings; press opens the site | Done |
-| 5-hour and weekly limit as two fixed keys (`planWindow` setting) | Done. A press still switches the window until step 3 |
-| Keys numbered 1 and 2 follow sessions 1 and 2 (`session` setting) | **`[NOT YET]`** Step 3: the setting is in the profile but not read yet, so both follow the top session |
-| Need you 1 / 2: per-session flag | **`[NOT YET]`** Step 3 |
-| Tokens keys switch between Tokens, Lines changed, Mode, Tool calls, Session time, Session cost | **`[NOT YET]`** Step 3 (Tokens, Tool calls and Session time exist) |
+| 5-hour and weekly limit as two fixed keys (`planWindow` setting) | Done. A press re-reads the files (or sets up the status line); it no longer switches the window |
+| Keys numbered 1 and 2 follow sessions 1 and 2 (`session` setting: Auto or 1 to 4, counted from the oldest running session; when one ends the later ones move up) | Done (step 3). Settings pages have a Session picker |
+| Need you 1 / 2: per-session flag, green "OK" or amber "!" with the folder and what it is asking for | Done (step 3) |
+| Tokens keys switch between Tokens, Lines changed, Mode, Tool calls, Session time, Session cost | Done (step 3). A press moves Context and Tokens keys through all seven. Lines and Cost come from the status line: **`[NEEDS CHECK]`** with real Claude Code data |
 | ~~Antigravity, Claude Code and Next.js pages, Show more, all shortcut and command keys~~ | **`[REMOVED]`** 2026-12-20, images in `archive/` |
 | ~~Where commands run ("Mix"), project folder detection, command logs~~ | **`[REMOVED]`** 2026-12-20 |
 
@@ -82,6 +82,8 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | `hooks/claude-hook.mjs` installed into `~/.claude/settings.json`, merged, with a backup | Done. Installed on the real machine |
 | Writes `~/.claude/streamdeck/sessions/<id>.json`, watched by `claude-monitor.ts` | Done |
 | Token and context numbers from the transcript JSONL | Done |
+| Status line saves per session: exact context use, lines added and removed, cost (`~/.claude/streamdeck/context/<session_id>.json`) | Done (lines and cost added in step 3). **`[NEEDS CHECK]`** on the device |
+| Permission mode from the hook (`permission_mode`) for the Mode key; Bypass shows red | Done |
 | Hook is silent and always exits 0 | Done |
 
 ### Antigravity
@@ -121,7 +123,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | --- | --- |
 | 1. Remove keystroke and command keys, Next.js server status, archive old images (Back and the single profile came forward into this step) | Done |
 | 2. Back to the previous profile | Done in step 1 |
-| 3. Per-session Claude keys, Need you per session, Lines changed, Mode, Session cost | **`[NOT YET]`** |
+| 3. Per-session Claude keys, Need you per session, Lines changed, Mode, Session cost | Done |
 | 4. Single profile | Done in step 1 |
 | 5. SPEC.md and README | **`[NOT YET]`** |
 | Version 0.1.1 after all five steps | **`[NOT YET]`** |
@@ -144,9 +146,9 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | --- | --- | --- |
 | `agy-status` | `AntigravityStatusAction` | Live Antigravity status (working, needs you, done) per conversation; press goes to the next one |
 | `agy-needyou` | `AntigravityNeedYouAction` | Count of Antigravity conversations that need you |
-| `claude-status` | `ClaudeStatusAction` | Live Claude Code session status; press cycles sessions |
-| `claude-usage` | `ClaudeUsageAction` | Context gauge, tokens, tool calls, session time, or plan limit (`planWindow` 5h / 7d) |
-| `claude-overview` | `ClaudeOverviewAction` | Count of Claude Code sessions that need you |
+| `claude-status` | `ClaudeStatusAction` | Live Claude Code session status. A numbered key stays on its session; an Auto key follows the one that needs you most, and a press cycles sessions |
+| `claude-usage` | `ClaudeUsageAction` | Context gauge, tokens, lines changed, permission mode, tool calls, session time, session cost, or a fixed plan limit (`planWindow` 5h / 7d) |
+| `claude-overview` | `ClaudeOverviewAction` | Auto: count of Claude Code sessions that need you. Numbered: a flag for that one session |
 | `next` | `NextAction` | Next.js server status: is something answering on the port, for how long; press opens `localhost:<port>` |
 | `back` | `BackAction` | Back to the previous profile |
 
@@ -159,7 +161,7 @@ Shared base: `LiveAction` (redraws only when the image changes). `CommandKey` an
 | File | Functions |
 | --- | --- |
 | `claude-hook.mjs` | `reduce` (session state machine), `describeTool` (short text for a tool call) |
-| `claude-statusline.mjs` | `planFrom` (5-hour and weekly limits from the status line JSON), `statusText` (the line shown under the prompt); saves `~/.claude/streamdeck/plan.json` |
+| `claude-statusline.mjs` | `planFrom` (5-hour and weekly limits from the status line JSON), `contextFrom` (per-session context use, lines changed and cost), `statusText` (the line shown under the prompt); saves `~/.claude/streamdeck/plan.json` and `context/<session_id>.json` |
 | `install-hooks.mjs` | `apply`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `statusLineState`: merges the hooks and status line into `~/.claude/settings.json`, keeps a backup, never replaces someone else's status line |
 | `antigravity-hook.mjs` | `reduce`, `describeTool`, `responseFor` (the reply Antigravity expects) |
 | `install-antigravity-hooks.mjs` | `apply`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `ourGroup`, `hookCommand`, `findNode`: merges into `~/.gemini/config/hooks.json` with a backup |
@@ -169,14 +171,14 @@ Shared base: `LiveAction` (redraws only when the image changes). `CommandKey` an
 
 | Module | Functions |
 | --- | --- |
-| `render.ts` | `renderKey`, `renderKeySvg`, `bezel`, `gaugeColor`, `statusColor`, plus the colour tables (`ICONS` removed with the shortcut keys) |
-| `claude-monitor.ts` | `ClaudeMonitor` (watches session files and `plan.json`), `applyTranscriptLines` (token and context counts), `rankSessions`, `currentWindow` (treats a passed reset as 0%), `untilReset` |
+| `render.ts` | `renderKey`, `renderKeySvg`, `bezel`, `gaugeColor`, `statusColor`, `shortCount`, the `lines` key kind, plus the colour tables (`ICONS` removed with the shortcut keys) |
+| `claude-monitor.ts` | `ClaudeMonitor` (watches session files and `plan.json`), `applyTranscriptLines` (token and context counts), `rankSessions`, `slotOrder` (sessions oldest first, for numbered keys), `currentWindow` (treats a passed reset as 0%), `untilReset` |
 | `antigravity-monitor.ts` | `AntigravityMonitor` (watches Antigravity session files) |
 | `antigravity-state.ts` | `effective` (needs-you and staleness rules), `rank`, `folderOf`, timing constants |
 | `port.ts` | `isListening` |
 | `project.ts` | `antigravityStateDir`, `claudeStateDir` |
 | `profiles.ts` | `LAYOUTS`, `PROFILE_NAMES`, `PAGE_IDS` |
-| `shell.ts` | `formatDuration`, `formatElapsed`, `formatCount` |
+| `shell.ts` | `formatDuration`, `formatElapsed`, `formatCount`, `formatCost` |
 
 Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts`, `next-commands.ts`, and the command and port-freeing helpers in `shell.ts`, `port.ts` and `project.ts`.
 
@@ -188,6 +190,6 @@ Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts
 | `npm run pack` | Build, regenerate profiles, validate, and write `dist/dev.antigravity.devdeck.streamDeckPlugin` |
 | `npm run profiles` | Writes `Dev Deck.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
 | `npm run images` | Regenerates the action and key PNGs from the renderer |
-| `npm test` | Unit tests (37) |
+| `npm test` | Unit tests (43) |
 | `npm run test:e2e` | Runs the built plugin against a fake Stream Deck and saves every key image to `test/out/` |
 | `npm run hooks:install` / `hooks:uninstall` | Installs or removes the Claude Code and Antigravity hooks |

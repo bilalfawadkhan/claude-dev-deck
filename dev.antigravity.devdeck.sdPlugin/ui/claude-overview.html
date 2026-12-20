@@ -6,6 +6,16 @@
 		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
 	</head>
 	<body>
+		<sdpi-item label="Session">
+			<sdpi-select setting="session" default="">
+				<option value="">Auto (the one that needs you most)</option>
+				<option value="1">Session 1 (oldest running)</option>
+				<option value="2">Session 2</option>
+				<option value="3">Session 3</option>
+				<option value="4">Session 4</option>
+			</sdpi-select>
+		</sdpi-item>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">A numbered key stays on one Claude Code session, counting from the oldest running one. Give Status, Context, Tokens and Need you keys the same number to see one session across them. When a session ends, the later ones move up a number.</p>
 		<sdpi-item label="Project filter">
 			<sdpi-textfield setting="project" placeholder="optional, part of the folder path"></sdpi-textfield>
 		</sdpi-item>

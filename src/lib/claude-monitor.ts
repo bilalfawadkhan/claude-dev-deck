@@ -44,7 +44,18 @@ export const PLAN_FILE = process.env.DEV_DECK_PLAN_FILE || path.join(os.homedir(
 /** Each session's exact context use, saved by the status line. */
 export const CONTEXT_DIR = process.env.DEV_DECK_CONTEXT_DIR || path.join(os.homedir(), ".claude", "streamdeck", "context");
 
-export type SessionContext = { percent: number; windowSize: number | null; updatedAt: number };
+/**
+ * What the status line saved for one session. Each field is there only if Claude Code sent it:
+ * context use, lines added and removed, and the session's cost at API prices.
+ */
+export type SessionContext = {
+	percent?: number;
+	windowSize?: number | null;
+	linesAdded?: number;
+	linesRemoved?: number;
+	costUsd?: number;
+	updatedAt: number;
+};
 
 const SMALL_WINDOW = 200_000;
 const LARGE_WINDOW = 1_000_000;
@@ -57,7 +68,7 @@ const LARGE_WINDOW = 1_000_000;
  */
 export function contextReading(o: { usedTokens?: number; setting?: number; exact?: SessionContext | null }): { percent: number; used: number; size: number } | undefined {
 	const setting = o.setting && o.setting > 0 ? o.setting : SMALL_WINDOW;
-	if (o.exact) {
+	if (o.exact && typeof o.exact.percent === "number" && Number.isFinite(o.exact.percent)) {
 		const size = o.exact.windowSize ?? setting;
 		return { percent: o.exact.percent, used: Math.round((o.exact.percent / 100) * size), size };
 	}
@@ -96,6 +107,15 @@ const PRIORITY: Record<ClaudeState, number> = { waiting: 0, error: 1, working: 2
 /** Sort: sessions that need you first, then busy ones, then most recently active. */
 export function rankSessions(sessions: ClaudeSession[]): ClaudeSession[] {
 	return [...sessions].sort((a, b) => PRIORITY[a.state] - PRIORITY[b.state] || b.updatedAt - a.updatedAt);
+}
+
+/**
+ * Sessions in slot order, for the numbered keys (Status 1, Context 2...): oldest first, so a
+ * key stays on its session while that session changes state. When one ends, the later ones
+ * move up a slot. Exported for tests.
+ */
+export function slotOrder(sessions: ClaudeSession[]): ClaudeSession[] {
+	return [...sessions].sort((a, b) => a.startedAt - b.startedAt || a.sessionId.localeCompare(b.sessionId));
 }
 
 /**

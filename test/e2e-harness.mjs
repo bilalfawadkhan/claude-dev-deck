@@ -34,6 +34,17 @@ const keys = [
   ["next-dev", "dev.antigravity.devdeck.next", { port: String(PORT) }],
   ["back", "dev.antigravity.devdeck.back", {}],
   ["plan", "dev.antigravity.devdeck.claude-usage", { metric: "plan" }],
+  ["plan-week", "dev.antigravity.devdeck.claude-usage", { metric: "plan", planWindow: "7d" }],
+  // Numbered keys: each stays on one session, counting from the oldest (s1, then s2).
+  ["status-1", "dev.antigravity.devdeck.claude-status", { session: "1" }],
+  ["status-2", "dev.antigravity.devdeck.claude-status", { session: "2" }],
+  ["needyou-1", "dev.antigravity.devdeck.claude-overview", { session: "1" }],
+  ["needyou-2", "dev.antigravity.devdeck.claude-overview", { session: "2" }],
+  ["context-2", "dev.antigravity.devdeck.claude-usage", { session: "2", metric: "context" }],
+  ["lines-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "lines" }],
+  ["mode-2", "dev.antigravity.devdeck.claude-usage", { session: "2", metric: "mode" }],
+  ["cost-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "cost" }],
+  ["status-3", "dev.antigravity.devdeck.claude-status", { session: "3" }],
 ];
 const key = (name) => keys.find((k) => k[0] === name);
 let sock;
@@ -69,7 +80,7 @@ wss.on("connection", async (ws) => {
   hook({ ...b, hook_event_name: "PreToolUse", tool_name: "Edit", tool_input: { file_path: repo + "/cart.ts" } });
   await sleep(700); snap("2-working");
   hook({ ...b, hook_event_name: "PermissionRequest", tool_name: "Bash" });
-  hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "UserPromptSubmit", prompt: "hi" });
+  hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "UserPromptSubmit", prompt: "hi", permission_mode: "plan" });
   await sleep(1500); snap("3-waiting");
   press(key("claude-usage")); // usage -> tokens
   await sleep(800); snap("4-tokens");
@@ -99,15 +110,23 @@ wss.on("connection", async (ws) => {
   await sleep(2500); snap("10-profile");
   // Plan limit: the hooks install set our status line in the fake HOME; a status line run saves plan.json.
   console.log("status line installed:", JSON.parse(fs.readFileSync(path.join(home, ".claude/settings.json"), "utf8")).statusLine?.command?.includes("streamdeck/claude-statusline.mjs"));
-  const statusLine = execFileSync("node", [path.join(home, ".claude/streamdeck/claude-statusline.mjs")], { env: { ...process.env, HOME: home, USERPROFILE: home }, input: JSON.stringify({ model: { display_name: "Opus 5.5" }, workspace: { current_dir: repo }, context_window: { used_percentage: 63 }, rate_limits: { five_hour: { used_percentage: 92, resets_at: Math.floor(Date.now() / 1000) + 2.5 * 3600 }, seven_day: { used_percentage: 41, resets_at: Math.floor(Date.now() / 1000) + 3.2 * 86400 } } }) }).toString();
+  const statusLine = execFileSync("node", [path.join(home, ".claude/streamdeck/claude-statusline.mjs")], { env: { ...process.env, HOME: home, USERPROFILE: home }, input: JSON.stringify({ session_id: "s1", model: { display_name: "Opus 5.5" }, workspace: { current_dir: repo }, context_window: { used_percentage: 63 }, cost: { total_lines_added: 412, total_lines_removed: 87, total_cost_usd: 3.4 }, rate_limits: { five_hour: { used_percentage: 92, resets_at: Math.floor(Date.now() / 1000) + 2.5 * 3600 }, seven_day: { used_percentage: 41, resets_at: Math.floor(Date.now() / 1000) + 3.2 * 86400 } } }) }).toString();
   console.log("status line:", statusLine);
   await sleep(4000); snap("11-plan");
-  press(key("plan")); // 5-hour -> weekly
-  await sleep(800); snap("12-plan-week");
+  press(key("plan")); // the 5-hour key stays on 5 hours; a press only re-reads the files
+  await sleep(800); snap("12-plan-press");
+  // Two sessions at once: s1 (shop-api) works while s2 (web-app) waits for approval.
+  // The numbered keys stay on their own session; slot 3 has none.
+  hook({ ...b, hook_event_name: "PreToolUse", tool_name: "Edit", tool_input: { file_path: repo + "/cart.ts" } });
+  hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "PermissionRequest", tool_name: "Bash", permission_mode: "plan" });
+  await sleep(1500); snap("13-two-sessions");
+  // s1 ends: s2 moves up to slot 1.
+  hook({ ...b, hook_event_name: "SessionEnd", reason: "exit" });
+  await sleep(1500); snap("14-session-1-ended");
   console.log("events:", [...new Set(events)].join(","));
   child.kill(); wss.close(); process.exit(0);
 });
 
 const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.0.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
 const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, DEV_DECK_AGY_STATE_DIR: agyDir, DEV_DECK_NO_BROWSER: "1" }, stdio: ["ignore", "inherit", "inherit"] });
-setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 45000);
+setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 60000);

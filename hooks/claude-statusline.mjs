@@ -4,8 +4,8 @@
 // Claude Code runs the status line command after each assistant message and passes the
 // session as JSON on stdin. For Pro and Max plans that JSON has `rate_limits` (the 5-hour
 // and weekly windows), the only place Claude Code gives out plan usage. We save it for the
-// Stream Deck plugin's Plan limit key, and each session's exact context use (with the real
-// window size, 200k or 1M) for the Context gauge:
+// Stream Deck plugin's Plan limit keys, and for each session its exact context use (with the
+// real window size, 200k or 1M), lines added and removed, and cost, for the session keys:
 //
 //   ~/.claude/streamdeck/plan.json
 //   ~/.claude/streamdeck/context/<session_id>.json
@@ -55,17 +55,33 @@ export function planFrom(input, now = Date.now()) {
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
 
 /**
- * A session's context use from the status line input: percent used and the window size,
- * or null without a session id or percentage. Exported for tests.
+ * What the status line knows about one session: context use (percent and window size),
+ * lines added and removed, and the cost at API prices. Fields Claude Code did not send are
+ * left out. Null without a safe session id, or when there is nothing to save. Exported for tests.
  */
 export function contextFrom(input, now = Date.now()) {
 	const id = input?.session_id;
 	if (typeof id !== "string" || !/^[\w.-]+$/.test(id)) return null;
 	const c = input?.context_window;
 	const percent = num(c?.used_percentage);
-	if (!Number.isFinite(percent)) return null;
 	const size = num(c?.context_window_size);
-	return { sessionId: id, percent, windowSize: Number.isFinite(size) && size > 0 ? size : null, updatedAt: now };
+	const cost = input?.cost;
+	const added = num(cost?.total_lines_added);
+	const removed = num(cost?.total_lines_removed);
+	const usd = num(cost?.total_cost_usd);
+	const out = { sessionId: id };
+	if (Number.isFinite(percent)) {
+		out.percent = percent;
+		out.windowSize = Number.isFinite(size) && size > 0 ? size : null;
+	}
+	if (Number.isFinite(added) && Number.isFinite(removed)) {
+		out.linesAdded = Math.max(0, added);
+		out.linesRemoved = Math.max(0, removed);
+	}
+	if (Number.isFinite(usd)) out.costUsd = Math.max(0, usd);
+	if (Object.keys(out).length === 1) return null;
+	out.updatedAt = now;
+	return out;
 }
 
 function writeJson(file, value) {
