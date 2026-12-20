@@ -184,8 +184,11 @@ type UsageMetric = "context" | "tokens" | "lines" | "mode" | "tools" | "time" | 
 type PlanWindowId = "5h" | "7d";
 type UsageSettings = FilterSettings & { metric?: UsageMetric; contextWindow?: string; planWindow?: PlanWindowId };
 
-/** What a press moves through, in order. The plan keys stay on their window. */
-const METRICS: UsageMetric[] = ["context", "tokens", "lines", "mode", "tools", "time", "cost"];
+/**
+ * What a press on a Tokens key moves through, in order. Context and plan limit keys never
+ * switch: they always show their gauge, and a press only re-reads the files.
+ */
+const METRICS: UsageMetric[] = ["tokens", "lines", "mode", "tools", "time", "cost"];
 
 /** How each permission mode shows on a Mode key. Bypass is red: Claude edits and runs without asking. */
 const MODES: Record<string, { glyph: string; accent: string; label: string; solid?: boolean }> = {
@@ -203,8 +206,8 @@ function clock(ms: number): string {
 
 /**
  * One number about a session: context window fill, tokens, lines changed, permission mode,
- * tool calls, session time or cost. Press to move to the next one. With metric "plan" the key
- * is a fixed 5-hour or weekly plan limit gauge instead.
+ * tool calls, session time or cost. On a Tokens key a press moves to the next one. Context and
+ * plan limit (metric "plan", 5-hour or weekly) keys are fixed gauges: a press re-reads the files.
  */
 @action({ UUID: "dev.antigravity.devdeck.claude-usage" })
 export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
@@ -295,8 +298,16 @@ export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 			this.refresh(ev.action.id);
 			return;
 		}
-		const now = this.metricOverride.get(ev.action.id) ?? ev.payload.settings.metric ?? "context";
-		this.metricOverride.set(ev.action.id, METRICS[(METRICS.indexOf(now) + 1) % METRICS.length]);
+		const set = ev.payload.settings.metric ?? "context";
+		if (set === "context") {
+			// The Context gauge stays a gauge.
+			claudeMonitor.refresh();
+			this.refresh(ev.action.id);
+			return;
+		}
+		const now = this.metricOverride.get(ev.action.id) ?? set;
+		const i = METRICS.indexOf(now);
+		this.metricOverride.set(ev.action.id, METRICS[(i + 1) % METRICS.length]);
 		this.refresh(ev.action.id);
 	}
 }

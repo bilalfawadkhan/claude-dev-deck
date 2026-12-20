@@ -69,7 +69,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | 5-hour and weekly limit as two fixed keys (`planWindow` setting) | Done. A press re-reads the files (or sets up the status line); it no longer switches the window |
 | Keys numbered 1 and 2 follow sessions 1 and 2 (`session` setting: Auto or 1 to 4, counted from the oldest running session; when one ends the later ones move up) | Done (step 3). Settings pages have a Session picker |
 | Need you 1 / 2: per-session flag, green "OK" or amber "!" with the folder and what it is asking for | Done (step 3) |
-| Tokens keys switch between Tokens, Lines changed, Mode, Tool calls, Session time, Session cost | Done (step 3). A press moves Context and Tokens keys through all seven. Lines and Cost come from the status line: **`[NEEDS CHECK]`** with real Claude Code data |
+| Tokens keys switch between Tokens, Lines changed, Mode, Tool calls, Session time, Session cost | Done (step 3). A press moves a Tokens key through these six. Changed 2026-12-20: Context keys no longer switch on press, and Context is not in the Tokens cycle. Lines and Cost come from the status line: **`[NEEDS CHECK]`** with real Claude Code data |
 | ~~Antigravity, Claude Code and Next.js pages, Show more, all shortcut and command keys~~ | **`[REMOVED]`** 2026-12-20, images in `archive/` |
 | ~~Where commands run ("Mix"), project folder detection, command logs~~ | **`[REMOVED]`** 2026-12-20 |
 

@@ -78,7 +78,8 @@ One profile, **Dev Deck**, three rows of five keys, shipped in the manifest (`Pr
 | Antigravity Status / Need you | Next conversation / refresh |
 | Next.js server, Port | Opens `http://localhost:<port>` when something answers; an alert when nothing does. Never starts or stops a server |
 | Claude Status | Numbered: refresh. Auto: next session |
-| Context, Tokens | Moves through Context, Tokens, Lines changed, Mode, Tool calls, Session time, Session cost |
+| Context 1 / 2 | Always the context gauge. A press refreshes it |
+| Tokens 1 / 2 | Moves through Tokens, Lines changed, Mode, Tool calls, Session time, Session cost (never Context) |
 | 5-hour and weekly limit | Fixed window. Sets up the status line if it is missing, otherwise refreshes |
 | Need you | Refresh |
 

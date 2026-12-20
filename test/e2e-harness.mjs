@@ -45,6 +45,7 @@ const keys = [
   ["mode-2", "dev.antigravity.devdeck.claude-usage", { session: "2", metric: "mode" }],
   ["cost-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "cost" }],
   ["status-3", "dev.antigravity.devdeck.claude-status", { session: "3" }],
+  ["tokens-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "tokens" }],
 ];
 const key = (name) => keys.find((k) => k[0] === name);
 let sock;
@@ -82,12 +83,13 @@ wss.on("connection", async (ws) => {
   hook({ ...b, hook_event_name: "PermissionRequest", tool_name: "Bash" });
   hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "UserPromptSubmit", prompt: "hi", permission_mode: "plan" });
   await sleep(1500); snap("3-waiting");
-  press(key("claude-usage")); // usage -> tokens
+  press(key("claude-usage")); // the Context gauge stays a gauge
+  press(key("tokens-1")); // tokens -> lines changed
   await sleep(800); snap("4-tokens");
   // Both sessions finish: status shows the check, the counter drops to 0.
   hook({ ...b, hook_event_name: "Stop" });
   hook({ session_id: "s2", cwd: "/x/web-app", transcript_path: tr, hook_event_name: "Stop" });
-  press(key("claude-usage")); press(key("claude-usage")); press(key("claude-usage")); // usage cycles back to the context gauge
+  for (let i = 0; i < 5; i++) press(key("tokens-1")); // lines, mode, tools, time, cost, then back to tokens
   await sleep(1500); snap("5-all-done");
   // Next.js server status: off, then on with uptime once something answers on the port.
   const server = startServer();

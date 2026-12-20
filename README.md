@@ -50,7 +50,7 @@ Every Claude key has a **Session** setting: Auto, or 1 to 4. Numbered keys count
 | Action | On the key | On press |
 | --- | --- | --- |
 | **Claude Code Status** | Working, needs you, done or error, the folder, and what it is doing now (e.g. `2m · cart.ts`, `Approve Bash`). A numbered key shows its number in a badge | Numbered: refresh. Auto: next session |
-| **Claude Code Usage** | One of: **Context** gauge, **Tokens**, **Lines changed** (green +added over red −removed), **Mode** (asks first, plan, accept edits, auto, or **Bypass** in red), **Tool calls**, **Session time**, **Session cost** (at API prices), or a **5-hour / weekly plan limit** gauge | Moves to the next one. A plan limit key stays on its window |
+| **Claude Code Usage** | One of: **Context** gauge, **Tokens**, **Lines changed** (green +added over red −removed), **Mode** (asks first, plan, accept edits, auto, or **Bypass** in red), **Tool calls**, **Session time**, **Session cost** (at API prices), or a **5-hour / weekly plan limit** gauge | Tokens keys move to the next one (Tokens, Lines changed, Mode, Tool calls, Session time, Session cost). Context and plan limit keys always stay gauges; a press refreshes them |
 | **Claude Code Need You** | Auto: how many sessions need you. Numbered: OK or ! for that session | Refresh |
 | **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Next conversation / refresh |
 | **Next.js Server** | On with how long it has been up, or off, for a port (3000 by default) and a label | Opens the site in your browser when it is up |
