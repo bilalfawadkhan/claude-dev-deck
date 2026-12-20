@@ -75,33 +75,6 @@ export const ANTIGRAVITY_COLORS = {
 
 export type StatusState = "working" | "waiting" | "idle" | "error" | "off";
 
-/** Line icons for shortcut keys, drawn in the glass chip. */
-export const ICONS = {
-	plus: (c: string) => `<path d="M72 40 V64 M60 52 H84" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
-	panel: (c: string) => `<rect x="58" y="40" width="28" height="24" rx="4" fill="none" stroke="${c}" stroke-width="3"/><path d="M76 40 V64" stroke="${c}" stroke-width="3"/>`,
-	list: (c: string) => `<path d="M60 43 H84 M60 52 H84 M60 61 H76" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`,
-	up: (c: string) => `<path d="M72 63 V41 M62 50 L72 40 L82 50" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
-	down: (c: string) => `<path d="M72 41 V63 M62 54 L72 64 L82 54" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
-	doc: (c: string) => `<path d="M62 38 H77 L84 45 V66 H62 Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M66 52 H80 M66 58 H76" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`,
-	checks: (c: string) => `<path d="M58 53 L64 59 L76 45 M68 59 L70 61 L84 45" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
-	check: (c: string) => `<path d="M60 53 L68 61 L84 43" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`,
-	stop: (c: string) => `<rect x="61" y="41" width="22" height="22" rx="5" fill="${c}"/>`,
-	chip: (c: string) => `<rect x="61" y="41" width="22" height="22" rx="4" fill="none" stroke="${c}" stroke-width="3"/><path d="M66 37 V41 M72 37 V41 M78 37 V41 M66 63 V67 M72 63 V67 M78 63 V67 M57 46 H61 M57 52 H61 M57 58 H61 M83 46 H87 M83 52 H87 M83 58 H87" stroke="${c}" stroke-width="2"/>`,
-	front: (c: string) => `<rect x="56" y="44" width="26" height="20" rx="4" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="2.5"/><rect x="62" y="38" width="26" height="20" rx="4" fill="#0b1430" stroke="${c}" stroke-width="3"/><path d="M70 52 L80 42 M73 42 H80 V49" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
-	swap: (c: string) => `<path d="M60 46 H82 M76 40 L82 46 L76 52 M84 58 H62 M68 52 L62 58 L68 64" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-	cycle: (c: string) => `<path d="M83 50 A11 11 0 1 0 80 60" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><path d="M84 42 V51 H75" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`,
-	enter: (c: string) => `<path d="M84 40 V54 H62 M68 48 L62 54 L68 60" fill="none" stroke="${c}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`,
-	play: (c: string) => `<path d="M65 40 L85 52 L65 64 Z" fill="${c}"/>`,
-	history: (c: string) => `<path d="M61 52 A11 11 0 1 0 65 44" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/><path d="M62 39 V46 H69" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 46 V53 L77 56" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-	compress: (c: string) => `<path d="M72 38 V48 M66 43 L72 49 L78 43 M72 66 V56 M66 61 L72 55 L78 61 M60 52 H84" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-	clear: (c: string) => `<path d="M62 42 L82 62 M82 42 L62 62" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
-	bars: (c: string) => `<path d="M61 64 V54 M69 64 V46 M77 64 V50 M85 64 V40" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
-	quote: (c: string) => `<path d="M58 42 H86 V58 H70 L63 64 V58 H58 Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
-	terminal: (c: string) => `<path d="M60 44 L68 52 L60 60 M72 62 H84" fill="none" stroke="${c}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`,
-	globe: (c: string) => `<circle cx="72" cy="52" r="13" fill="none" stroke="${c}" stroke-width="3"/><path d="M59 52 H85 M72 39 C65 46 65 58 72 65 C79 58 79 46 72 39" fill="none" stroke="${c}" stroke-width="2.4"/>`,
-} as const;
-export type IconName = keyof typeof ICONS;
-
 type Common = {
 	/** Palette family. Defaults to dev. */
 	theme?: Family;
@@ -125,23 +98,18 @@ export type GlyphKey = Common & {
 };
 /** Neon ring with a spinner, "!" or check. */
 export type StatusKey = Common & { kind: "status"; state: StatusState };
-/** Icon in a small glass chip, no ring. */
-export type ShortcutKey = Common & { kind: "shortcut"; icon: IconName };
 /** Switch pill, lit when on. */
 export type ToggleKey = Common & { kind: "toggle"; on: boolean };
 /** Full-size ring. `percent` undefined shows "?". */
 export type GaugeKey = Common & { kind: "gauge"; percent?: number };
 /** Big number, amber above 0. */
 export type CounterKey = Common & { kind: "counter"; count: number };
-/** Stacked glass cards with a chevron: opens another page. */
-export type FolderKey = Common & { kind: "folder" };
-/** Back arrow in a glass chip: returns to Overview. */
+/** Back arrow in a glass chip: returns to the previous profile. */
 export type BackKey = Common & { kind: "back" };
 
-export type KeyImage = GlyphKey | StatusKey | ShortcutKey | ToggleKey | GaugeKey | CounterKey | FolderKey | BackKey;
+export type KeyImage = GlyphKey | StatusKey | ToggleKey | GaugeKey | CounterKey | BackKey;
 
 const FONT = `font-family="'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif"`;
-const MUTED = "#9aa3b2";
 
 function esc(text: string): string {
 	return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -269,11 +237,6 @@ function drawStatus(k: StatusKey, family: Family, ids: Ids): string {
 	return bezel(family, c, `${lit ? halo(ids, 52, 48) : ""}${ring}${stateIcon(k.state, 72, 52, 14, c)}${label(k.title, k.subtitle, c)}${badge(k.badge, c)}`, ids);
 }
 
-function drawShortcut(k: ShortcutKey, family: Family, ids: Ids): string {
-	const c = k.accent ?? FAMILY_ACCENT[family];
-	return bezel(family, c, `${halo(ids, 52, 40)}${CHIP}${ICONS[k.icon](c)}${label(k.title, k.subtitle, MUTED)}`, ids);
-}
-
 function drawToggle(k: ToggleKey, family: Family, ids: Ids): string {
 	const on = k.accent ?? (family === "dev" ? COLORS.npm : FAMILY_ACCENT[family]);
 	const c = k.on ? on : "#666666";
@@ -319,19 +282,10 @@ function drawCounter(k: CounterKey, family: Family, ids: Ids): string {
 	return bezel(family, c, `${halo(ids, 52, 50)}<text x="72" y="70" ${FONT} font-size="${size}" font-weight="800" fill="${c}" text-anchor="middle">${n}</text>${label(k.title, k.subtitle, c)}`, ids);
 }
 
-function drawFolder(k: FolderKey, family: Family, ids: Ids): string {
-	const c = k.accent ?? FAMILY_ACCENT[family];
-	const cards =
-		`<rect x="52" y="30" width="44" height="34" rx="8" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".25"/>` +
-		`<rect x="46" y="36" width="44" height="34" rx="8" fill="#ffffff" fill-opacity=".1" stroke="#ffffff" stroke-opacity=".4"/>` +
-		`<path d="M64 46 L71 53 L64 60" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-	return bezel(family, c, `${halo(ids, 52, 38)}${cards}${label(k.title ?? "Show more", k.subtitle, family === "dev" ? MUTED : c)}`, ids);
-}
-
 function drawBack(k: BackKey, family: Family, ids: Ids): string {
 	const c = k.accent ?? FAMILY_ACCENT[family];
 	const arrow = `<path d="M78 40 L66 52 L78 64" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-	return bezel(family, c, `${halo(ids, 52, 38)}${CHIP}${arrow}${label(k.title ?? "Back", k.subtitle ?? "Overview", c)}`, ids);
+	return bezel(family, c, `${halo(ids, 52, 38)}${CHIP}${arrow}${label(k.title ?? "Back", k.subtitle ?? "Home", c)}`, ids);
 }
 
 function drawGlyph(k: GlyphKey, family: Family, ids: Ids): string {
@@ -358,16 +312,12 @@ export function renderKeySvg(img: KeyImage): string {
 	switch (img.kind) {
 		case "status":
 			return drawStatus(img, family, ids);
-		case "shortcut":
-			return drawShortcut(img, family, ids);
 		case "toggle":
 			return drawToggle(img, family, ids);
 		case "gauge":
 			return drawGauge(img, family, ids);
 		case "counter":
 			return drawCounter(img, family, ids);
-		case "folder":
-			return drawFolder(img, family, ids);
 		case "back":
 			return drawBack(img, family, ids);
 		default:

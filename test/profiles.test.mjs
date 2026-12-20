@@ -7,13 +7,16 @@ import { LAYOUTS, PAGE_IDS, PROFILE_NAMES } from "../src/lib/profiles.ts";
 
 const manifest = JSON.parse(fs.readFileSync("dev.antigravity.devdeck.sdPlugin/manifest.json", "utf8"));
 
-test("every page is 3 rows of 5 keys; sub-pages start with Back; Overview rows end with Show more", () => {
-	for (const id of PAGE_IDS) {
-		assert.equal(LAYOUTS[id].length, 3, id);
-		for (const row of LAYOUTS[id]) assert.equal(row.length, 5, id);
-		if (id !== "overview") assert.equal(LAYOUTS[id][0][0].action, "dev.antigravity.devdeck.back");
-	}
-	assert.deepEqual(LAYOUTS.overview.map((r) => r[4].settings?.page), ["antigravity", "claude", "next"]);
+test("one profile of 3 rows of 5 keys, starting with Back", () => {
+	assert.deepEqual(PAGE_IDS, ["deck"]);
+	assert.equal(LAYOUTS.deck.length, 3);
+	for (const row of LAYOUTS.deck) assert.equal(row.length, 5);
+	assert.equal(LAYOUTS.deck[0][0].action, "dev.antigravity.devdeck.back");
+});
+
+test("keys numbered 1 and 2 follow sessions 1 and 2", () => {
+	const sessions = LAYOUTS.deck.flat().map((k) => k.settings?.session).filter(Boolean);
+	assert.deepEqual(sessions.sort(), ["1", "1", "1", "1", "2", "2", "2", "2"]);
 });
 
 test("manifest registers each profile file, and the files are up to date", () => {
@@ -29,21 +32,21 @@ test("manifest registers each profile file, and the files are up to date", () =>
 
 test("profile pages use the Stream Deck 7 layout and only actions from the manifest", () => {
 	const uuids = new Set(manifest.Actions.map((a) => a.UUID));
-	const entries = profileEntries("antigravity");
+	const entries = profileEntries("deck");
 	const root = JSON.parse(entries.find((e) => /\.sdProfile\/manifest\.json$/.test(e.name)).data);
 	assert.equal(root.Version, "3.0");
-	assert.equal(root.Name, PROFILE_NAMES.antigravity);
+	assert.equal(root.Name, PROFILE_NAMES.deck);
 	assert.equal(root.Pages.Pages.length, 1);
 	const page = JSON.parse(entries.find((e) => e.name.includes(root.Pages.Current.toUpperCase()) && e.name.endsWith("manifest.json")).data);
 	const actions = page.Controllers[0].Actions;
 	assert.equal(page.Controllers[0].Type, "Keypad");
 	assert.equal(Object.keys(actions).length, 15);
-	assert.deepEqual(actions["0,0"].Settings, { from: "antigravity" });
-	assert.equal(actions["1,2"].Settings.shortcut, "approveAll");
+	assert.equal(actions["0,0"].UUID, "dev.antigravity.devdeck.back");
+	assert.deepEqual(actions["3,0"].Settings, { port: "3000", label: "next dev" });
 	for (const a of Object.values(actions)) {
 		assert.ok(uuids.has(a.UUID), a.UUID);
 		assert.equal(a.Plugin.UUID, "dev.antigravity.devdeck");
 	}
 	// Same input, same bytes: rebuilding does not churn the files.
-	assert.ok(zip(profileEntries("next")).equals(zip(profileEntries("next"))));
+	assert.ok(zip(profileEntries("deck")).equals(zip(profileEntries("deck"))));
 });

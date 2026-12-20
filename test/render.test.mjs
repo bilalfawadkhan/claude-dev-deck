@@ -7,13 +7,11 @@ const all = [
 	{ accent: "#a78bfa", glyph: "git", title: "main", subtitle: "↑1", badge: "3" },
 	{ kind: "status", state: "working", theme: "claude", title: "shop-api" },
 	{ kind: "status", state: "off", theme: "antigravity" },
-	{ kind: "shortcut", icon: "plus", theme: "antigravity", title: "New chat" },
 	{ kind: "toggle", on: true, title: "next dev" },
 	{ kind: "toggle", on: false, title: "next dev" },
 	{ kind: "gauge", percent: 42, theme: "claude", title: "Context" },
 	{ kind: "gauge", title: "Plan limit" },
 	{ kind: "counter", count: 3, theme: "claude" },
-	{ kind: "folder", theme: "antigravity" },
 	{ kind: "back", theme: "claude" },
 ];
 
@@ -69,7 +67,7 @@ test("family accents: Claude coral, Antigravity blue with the light blue edge", 
 });
 
 test("text is escaped and the data URL decodes back to the SVG", () => {
-	const k = { kind: "shortcut", icon: "plus", title: `<a & "b">` };
+	const k = { kind: "status", state: "idle", title: `<a & "b">` };
 	const svg = renderKeySvg(k);
 	assert.ok(svg.includes("&lt;a &amp; &quot;b&quot;&gt;"));
 	const url = renderKey(k);

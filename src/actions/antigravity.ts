@@ -161,17 +161,3 @@ export class AntigravityNeedYouAction extends AntigravityKey<FilterSettings> {
 		this.refreshAll();
 	}
 }
-
-/**
- * Antigravity quota gauge. Antigravity does not expose its quota to hooks or files that the
- * plugin can read (SPEC.md section 6, a guess to check), so the gauge shows "?" rather than
- * a made-up number.
- */
-@action({ UUID: "dev.antigravity.devdeck.agy-quota" })
-export class AntigravityQuotaAction extends LiveAction<Record<string, never>> {
-	protected override theme: Theme = "antigravity";
-
-	protected view(): KeyImage {
-		return { kind: "gauge", title: "Quota", subtitle: "no data" };
-	}
-}

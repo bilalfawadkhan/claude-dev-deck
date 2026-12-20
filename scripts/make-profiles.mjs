@@ -91,7 +91,7 @@ export function profileEntries(pageId) {
 	LAYOUTS[pageId].forEach((row, r) =>
 		row.forEach((k, c) => {
 			if (!actionNames[k.action]) throw new Error(`${name}: ${k.action} is not in manifest.json`);
-			const settings = k.action.endsWith(".back") ? { from: pageId } : (k.settings ?? {});
+			const settings = k.settings ?? {};
 			actions[`${c},${r}`] = {
 				ActionID: uuid(`action:${pageId}:${c},${r}`),
 				LinkedTitle: true,

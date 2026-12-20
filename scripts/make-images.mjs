@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { AMBER, COLORS, CLAUDE_COLORS, FAMILY_ACCENT, bezel, renderKeySvg } from "../src/lib/render.ts";
+import { AMBER, COLORS, CLAUDE_COLORS, FAMILY_ACCENT, OFF, bezel, renderKeySvg } from "../src/lib/render.ts";
 
 const require = createRequire(import.meta.url);
 function load() {
@@ -25,17 +25,10 @@ const { chromium } = load();
 
 const out = "dev.antigravity.devdeck.sdPlugin/imgs";
 const keys = {
-	git: { accent: COLORS.git, glyph: "git", title: "Git", subtitle: "status" },
-	script: { accent: COLORS.npm, glyph: "npm", title: "Script", subtitle: "package.json" },
-	run: { accent: COLORS.run, glyph: ">_", title: "Command", subtitle: "run" },
-	next: { kind: "toggle", on: false, accent: COLORS.npm, title: "next dev", subtitle: ":3000" },
+	next: { kind: "toggle", on: false, accent: OFF, title: "next dev", subtitle: ":3000 off" },
 	"agy-status": { theme: "antigravity", kind: "status", state: "working", title: "Antigravity", subtitle: "status" },
 	"agy-needyou": { theme: "antigravity", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
-	"agy-shortcut": { theme: "antigravity", kind: "shortcut", icon: "front", title: "Antigravity", subtitle: "bring to front" },
-	"agy-quota": { theme: "antigravity", kind: "gauge", title: "Quota", subtitle: "no data" },
-	page: { theme: "antigravity", kind: "folder", title: "Show more", subtitle: "Antigravity" },
 	back: { kind: "back" },
-	"claude-key": { theme: "claude", kind: "shortcut", icon: "check", title: "Approve", subtitle: "Enter" },
 	"claude-status": { theme: "claude", kind: "status", state: "working", title: "Claude", subtitle: "status" },
 	"claude-usage": { theme: "claude", kind: "gauge", percent: 42, title: "Context", subtitle: "84k / 200k" },
 	"claude-overview": { theme: "claude", kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
@@ -58,12 +51,9 @@ const marketplace = bezel(
 const families = ["claude", "antigravity", "dev"];
 const gallery = [
 	["Live status", (t) => ["working", "waiting", "idle", "error", "off"].map((state) => ({ theme: t, kind: "status", state, title: "shop-api", subtitle: { working: "2m · cart.ts", waiting: "Approve Bash", idle: "4m ago", error: "hook error", off: "no session" }[state] }))],
-	["Shortcut / toggle", (t) => [
-		{ theme: t, kind: "shortcut", icon: "plus", title: "New chat", subtitle: "Cmd+N" },
-		{ theme: t, kind: "shortcut", icon: "stop", accent: "#ef5b4b", title: "Interrupt", subtitle: "Esc" },
-		{ theme: t, kind: "shortcut", icon: "front", title: "Antigravity", subtitle: "bring to front" },
-		{ theme: t, kind: "toggle", on: true, title: t === "claude" ? "Auto mode" : "Dev server", subtitle: "On · 12m" },
-		{ theme: t, kind: "toggle", on: false, title: t === "claude" ? "Auto mode" : "Dev server", subtitle: "Off" },
+	["Toggle", (t) => [
+		{ theme: t, kind: "toggle", on: true, title: "next dev", subtitle: ":3000 · 12m" },
+		{ theme: t, kind: "toggle", on: false, accent: OFF, title: "next dev", subtitle: ":3000 off" },
 	]],
 	["Gauge", (t) => [
 		{ theme: t, kind: "gauge", percent: 0, title: "Context", subtitle: "0 / 200k" },
@@ -72,10 +62,9 @@ const gallery = [
 		{ theme: t, kind: "gauge", percent: 94, title: "Quota", subtitle: "resets 2h" },
 		{ theme: t, kind: "gauge", title: "Plan limit", subtitle: "unknown" },
 	]],
-	["Counter / folder / back", (t) => [
+	["Counter / back / glyph", (t) => [
 		{ theme: t, kind: "counter", count: 0, title: "Need you", subtitle: "all clear" },
 		{ theme: t, kind: "counter", count: 2, title: "Need you", subtitle: "shop-api" },
-		{ theme: t, kind: "folder", title: "Show more", subtitle: { claude: "Claude Code", antigravity: "Antigravity", dev: "Next.js" }[t] },
 		{ theme: t, kind: "back" },
 		{ theme: t, accent: t === "dev" ? COLORS.git : AMBER, glyph: t === "dev" ? "git" : "WAIT", solid: t !== "dev", title: t === "dev" ? "main" : "Glyph", subtitle: t === "dev" ? "↑1 ●3" : "solid", badge: "3" },
 	]],
