@@ -21,9 +21,9 @@ Last updated 2026-12-20, step 1 of the status-keys-only rework.
 
 ### 2. Updates to the plugin don't install over the old one
 
-- The plugin version is still `0.1.0`. On 2026-12-09 three opened updates were not picked up, and the device kept the first build from 2026-12-07 until the package was installed again. The cause isn't confirmed; the unchanged version number is a likely one.
+- The plugin version was `0.1.0` until 2026-12-20. On 2026-12-09 three opened updates were not picked up, and the device kept the first build from 2026-12-07 until the package was installed again. The cause isn't confirmed; the unchanged version number is a likely one.
 - **Fix:** raise the version in `manifest.json` (and `package.json`) with every package, or develop with `streamdeck link` plus `npm run watch`.
-- **Decided 2026-12-20:** the version moves to 0.1.1 once the status-keys-only rework is done, then holds until the open bugs are fixed.
+- **Decided 2026-12-20:** the version moved to 0.1.1 once the status-keys-only rework was done (2026-12-20). It now holds at 0.1.1 until the open bugs are fixed, so for later test builds uninstall before installing again.
 - The new package has one profile, **Dev Deck**. Delete the four old Dev Deck profiles in the Stream Deck app before installing, or their removed keys show as broken.
 - Reinstalling may offer the four profiles again, and accepting could create duplicates.
 
@@ -132,3 +132,5 @@ The Next.js key only checks that the port answers. Any other server on that port
 ## Housekeeping
 
 - `npm run images` changes `imgs/plugin/marketplace@2x.png` slightly on every run; it is reverted before each commit.
+- On 2026-12-20 one `npm test` run, straight after typecheck, had 1 failure that did not repeat in 10 later runs. The name was not captured. The likely suspects are the two timing tests: `next.test.mjs` (a server on a random port must start within 4 s) and the Antigravity hook's 5 s answer test. If it happens again, note which one.
+- The profile file embeds the plugin version, so it changes whenever the version does.

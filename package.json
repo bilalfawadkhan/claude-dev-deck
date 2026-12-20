@@ -1,6 +1,6 @@
 {
   "name": "antigravity-dev-deck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, open source Stream Deck plugin for developers: one-press dev commands and live Claude Code status.",
   "license": "MIT",
   "private": true,

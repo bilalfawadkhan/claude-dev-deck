@@ -127,6 +127,6 @@ wss.on("connection", async (ws) => {
   child.kill(); wss.close(); process.exit(0);
 });
 
-const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.0.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
+const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.1.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
 const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, DEV_DECK_AGY_STATE_DIR: agyDir, DEV_DECK_NO_BROWSER: "1" }, stdio: ["ignore", "inherit", "inherit"] });
 setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 60000);

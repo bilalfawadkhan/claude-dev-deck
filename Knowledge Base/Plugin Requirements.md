@@ -4,7 +4,7 @@ The requirements for Antigravity Dev Deck, taken from `SPEC.md`, with where each
 
 Last updated 2026-12-20, step 1 of the status-keys-only rework.
 
-> **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs (done), then version 0.1.1.
+> **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs (done), then version 0.1.1 (done).
 
 **Tags**
 
@@ -126,7 +126,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | 3. Per-session Claude keys, Need you per session, Lines changed, Mode, Session cost | Done |
 | 4. Single profile | Done in step 1 |
 | 5. SPEC.md and README | Done: SPEC.md rewritten for the one profile, README rewritten, new `docs/profile-preview.png`, CLAUDE.md and manifest tooltips updated |
-| Version 0.1.1 after all five steps | **`[NOT YET]`** |
+| Version 0.1.1 after all five steps | Done (manifest 0.1.1.0, package.json 0.1.1). Holds here until the open bugs are fixed |
 
 ## 8. Open questions from the spec
 
