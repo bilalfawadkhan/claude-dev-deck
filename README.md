@@ -1,17 +1,20 @@
 # Antigravity Dev Deck
 
-A free, open source (MIT) Elgato Stream Deck plugin for developers. Put your everyday commands on keys, drive Antigravity and Claude Code from the deck, and see at a glance which agent is working, which one is waiting for you to approve something, and how full its context window is.
+A free, open source (MIT) Elgato Stream Deck plugin for developers who use Antigravity, Claude Code and Next.js. It is a status deck: see at a glance which agent is working, which Claude Code session is waiting for you, how full each context window is, how much of your plan you have used, and whether your dev servers are up.
 
-![Key previews](docs/key-preview.png)
+![The Dev Deck profile](docs/profile-preview.png)
+
+*The Dev Deck profile with two Claude Code sessions: session 1 (`shop-api`) is working and session 2 (`web-app`) is waiting for you to approve a Bash command. The Tokens 2 key has been pressed over to Lines changed.*
 
 ## Install
 
 1. Build the plugin with `npm install && npm run pack`, or download `dev.antigravity.devdeck.streamDeckPlugin` from a release.
-2. Double-click the file. Stream Deck asks to install the plugin, then offers the four **Dev Deck** profiles (see [Profiles](#profiles)).
-3. For live status, press a Claude Code or Antigravity status key while it shows **Setup** (or run `npm run hooks:install` from this repo). This installs the hooks; each installer merges into your settings and keeps a backup. Details in the two hook sections below.
-4. macOS only: when a key first presses keys in another app, allow **Elgato Stream Deck** under Privacy & Security, Accessibility.
+2. Double-click the file. Stream Deck asks to install the plugin, then offers the **Dev Deck** profile (see [Profile](#profile)).
+3. For live status, press a Claude Code or Antigravity key while it shows **Setup** (or run `npm run hooks:install` from this repo). This installs the hooks; each installer merges into your settings and keeps a backup. Details in the two hook sections below.
 
 To remove it, uninstall the plugin under Stream Deck's Preferences, Plugins, and remove the hooks with `npm run hooks:uninstall` from this repo.
+
+**Updating from 0.1.0:** uninstall the old plugin and delete the four old Dev Deck profiles (Overview, Antigravity, Claude Code, Next.js) in the Stream Deck app before installing. Their keystroke and command keys no longer exist and would show as broken.
 
 ## Look
 
@@ -19,32 +22,41 @@ Every key is black inside a frosted glass bezel with a neon ring (the "B1 glass 
 
 - **Antigravity keys:** logo blue, with a light blue glass edge.
 - **Claude Code keys:** coral.
-- **Dev keys** (Git, Next.js, Package Script, Run Command): a cool neutral accent.
+- **Dev keys** (Next.js server, Back): a cool neutral accent.
 - **Needs you:** amber on every key, whichever family.
 
 Status keys show a spinner while an agent works, **!** when it needs you, and a check when it is done. Gauges are green under 70%, yellow to 89% and red from 90%. The art is drawn with gradients rather than SVG filters, so it looks the same on the device. `npm run images` regenerates the PNG artwork in `imgs/` from the same renderer the live keys use.
 
-![Icons](docs/icons-preview.png)
+## Profile
+
+One profile, **Dev Deck**, for the 15-key Stream Deck:
+
+| | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Row 1 | Back | Antigravity Status | Antigravity Need you | Next.js server :3000 | Port :3001 |
+| Row 2 | Claude Status 1 | Context 1 | Claude Status 2 | Context 2 | 5-hour limit |
+| Row 3 | Tokens 1 | Need you 1 | Tokens 2 | Need you 2 | Weekly limit |
+
+You can rearrange the keys like any profile. The profile file is generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
+
+### Two Claude Code sessions side by side
+
+Every Claude key has a **Session** setting: Auto, or 1 to 4. Numbered keys count your running Claude Code sessions from the oldest one, so with sessions in two folders, the "1" keys always show the first and the "2" keys the second, whatever state they are in. When a session ends, the later ones move up a number. Give a Status, Context, Tokens and Need you key the same number to follow one session across them.
+
+**Need you 1 / 2** shows a green **OK** while that session is fine, and an amber **!** with the folder and what it is asking for (for example `Approve Bash`) when it needs you. On Auto, Need you counts every session that needs you instead.
 
 ## Actions
 
 | Action | On the key | On press |
 | --- | --- | --- |
-| **Git** | Branch, `↑` commits ahead, `↓` behind, `●` changed files (refreshed every 10 s) | Status, pull (ff-only), push, fetch + prune, sync (pull --rebase, push), stash, pop stash, or switch to main |
-| **Package Script** | Script name and project, then `OK` / `E<code>` with the run time | Runs `dev`, `build`, `test`, `lint`, `format`, `typecheck`, `install` or any script. npm, pnpm, yarn or bun, detected from the lockfile. `dev`, `start`, `watch` and `serve` are start/stop toggles |
-| **Run Command** | Your label and glyph, live timer, result | Any shell command in any folder (docker compose, make, terraform, open the editor...). "Start / stop" mode for servers and watchers. Press again to stop a running command |
-| **Claude Code Status** | `WORK` / `WAIT` / `IDLE` / `ERR`, the project, what it is doing now (e.g. `2m cart.ts`, `Approve Bash`) and a badge with the session count. Turns solid amber when Claude needs you | Cycles through sessions |
-| **Claude Code Usage** | Context window used (%), total tokens, tool calls or session time | Cycles the metric |
-| **Claude Code Overview** | Number of sessions and how many are working. Solid amber with "Need you" when any session waits for approval or input | Refresh |
-| **Next.js** | Command, port or project, live timer, result. `next dev` / `next start` show on while the port answers | `next dev` and `next start` open a new terminal in Antigravity and type the command (press again to stop the server). Build, typecheck, lint, test, install, clean `.next`, open the site, free the port and bundle analysis run in the background in the active project |
-| **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Cycles conversations / refresh |
-| **Antigravity Shortcut** | The shortcut's icon and the keys it presses | Brings Antigravity to the front (starting it if needed), then presses: new chat, agent panel, chats, previous / next chat, review artifacts, approve all, interrupt, model, Editor / Agent Manager or new terminal |
-| **Show More** / **Back** | Folder or back arrow in the page's colours | Opens the Antigravity, Claude Code or Next.js page, or returns to the Overview |
-| **Claude Code Key** | The key's icon and what it sends | In the terminal running Claude Code (Antigravity, Terminal, iTerm, VS Code or any app): approve (Enter), interrupt (Esc), mode (Shift+Tab), or types `/compact`, `/clear`, `/model`, `/usage` or a saved prompt and presses Enter. Start Claude and Resume type `cd` to the active project and `claude` / `claude --resume`, then Enter. Everything goes to the terminal that has focus in the app, so click into it once |
+| **Claude Code Status** | Working, needs you, done or error, the folder, and what it is doing now (e.g. `2m · cart.ts`, `Approve Bash`). A numbered key shows its number in a badge | Numbered: refresh. Auto: next session |
+| **Claude Code Usage** | One of: **Context** gauge, **Tokens**, **Lines changed** (green +added over red −removed), **Mode** (asks first, plan, accept edits, auto, or **Bypass** in red), **Tool calls**, **Session time**, **Session cost** (at API prices), or a **5-hour / weekly plan limit** gauge | Moves to the next one. A plan limit key stays on its window |
+| **Claude Code Need You** | Auto: how many sessions need you. Numbered: OK or ! for that session | Refresh |
+| **Antigravity Status** / **Need You** | Working, needs you, done or error with what the agent is doing; the number of conversations that need you | Next conversation / refresh |
+| **Next.js Server** | On with how long it has been up, or off, for a port (3000 by default) and a label | Opens the site in your browser when it is up |
+| **Back** | Back arrow | Returns to the profile you were on before |
 
-Every Claude key has an optional **Project filter** (part of the folder path), so you can give each repo its own key.
-
-The output of each command key is written to `<temp dir>/antigravity-dev-deck/<key id>.log`, so you can see why something failed.
+Every Claude key also has an optional **Project filter** (part of the folder path).
 
 ## How live Claude Code status works
 
@@ -61,6 +73,16 @@ Either:
 
 This copies the hook script to `~/.claude/streamdeck/claude-hook.mjs` and adds one entry per event to `~/.claude/settings.json`. Your existing settings and hooks are kept, and a backup is saved as `settings.json.devdeck-backup`. Restart any open Claude Code sessions afterwards.
 
+### Plan limits, lines changed and cost: the status line
+
+Some numbers Claude Code only gives to its status line: the plan limits (Pro and Max), each session's exact context use and window size, lines added and removed, and cost. So installing the hooks also sets Claude Code's status line to a small Dev Deck script (`~/.claude/streamdeck/claude-statusline.mjs`) that saves them, and shows model, folder, context and 5-hour use under the prompt.
+
+- The numbers update after each Claude reply. Until then the keys show **no data yet**.
+- With the status line, the **Context** gauge is exact for 200k and 1M models alike. Without it, the gauge reads the transcript and switches to a 1M window once a session holds more than 200k tokens.
+- **Session cost** is what the session would cost at API prices. On a Pro or Max plan it is a measure of how heavy a session is, not money you pay.
+- If you already have a status line, it is never replaced, and the plan keys show **see README**. To have both, make your script also pipe its input to `node ~/.claude/streamdeck/claude-statusline.mjs` and ignore that output.
+- With an API key there are no plan limits, so those keys show **not on plan**.
+
 ## How live Antigravity status works
 
 Antigravity [hooks](https://antigravity.google/docs/hooks/) run `hooks/antigravity-hook.mjs` (no dependencies) on agent events: session start, invocation start and end, tool started and finished, and stop. It writes one small JSON file per conversation to `~/.gemini/streamdeck/sessions/`, which the plugin watches. The Antigravity desktop app, the IDE and the `agy` CLI all read the same hooks file.
@@ -76,26 +98,6 @@ Some Antigravity versions skip the stop or tool-finished events (reported for ID
 Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `antigravity-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
 
 The installer needs Node.js. It looks up `node` (on macOS, the absolute path from your login shell, because apps started from the Dock get a minimal PATH), runs the hook once with it, and changes nothing if that fails. If you later move or remove that Node.js (for example by switching versions with nvm), press **Install / repair hooks** again.
-
-## Profiles
-
-The plugin comes with four ready-made profiles for the 15-key Stream Deck: **Dev Deck Overview** (Antigravity, Claude Code and Dev rows) and one page each for **Antigravity**, **Claude Code** and **Next.js**. Stream Deck offers to install them with the plugin. The last key of each Overview row (**Show more**) opens that page, and **Back** on each page returns to the Overview. You can rearrange the keys like any profile.
-
-The profile files are generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
-
-The **Plan limit** gauge shows how much of your Claude Pro or Max plan you have used: the 5-hour limit, or the weekly one (press the key to switch, or pick one in its settings), with the time to the next reset. Claude Code only shares this with its status line, so installing the hooks also sets Claude Code's status line to a small Dev Deck script (`~/.claude/streamdeck/claude-statusline.mjs`) that saves the numbers and shows model, folder, context and 5-hour use under the prompt. It also saves each session's exact context use and window size, so the **Context** gauge is right for 200k and 1M models alike (without it, the gauge reads the transcript and switches to a 1M window once a session holds more than 200k tokens). If you already have a status line it is never replaced, and the key shows **see README**: to have both, make your script also pipe its input to `node ~/.claude/streamdeck/claude-statusline.mjs` and ignore that output. The numbers update after each Claude reply; until the first one the key shows **no data yet**. With an API key there are no plan limits, so it stays that way.
-
-The **Antigravity Quota** gauge shows **?** for now: Antigravity gives the plugin no reliable number yet, and the key doesn't guess.
-
-## Keys that press keys in other apps
-
-The Antigravity Shortcut, Claude Code Key and `next dev` / `next start` keys bring an app to the front and press keys in it.
-
-- **macOS:** this needs Accessibility permission for Stream Deck: System Settings, Privacy & Security, Accessibility, turn on **Elgato Stream Deck**. Until then the key shows **Allow access**, and the first time it also opens that page.
-- **Windows:** Windows sometimes refuses to let a background app take focus. The key then shows **Click Antigravity**: click the window once and press again.
-- A key never fails silently: it shows what to do for 15 seconds, and Stream Deck shows its alert triangle.
-
-All Antigravity shortcuts are in one table, `src/lib/antigravity-shortcuts.ts`, with where each one comes from. New chat (Cmd/Ctrl+N), chats (Cmd/Ctrl+K), previous / next chat (Opt/Alt+↑/↓) and Editor / Agent Manager (Cmd/Ctrl+E) are from Antigravity's docs. Review artifacts, approve all, interrupt, model and new terminal are not documented, so they are guesses. If one does the wrong thing, type the right keys in the key's **Custom keys** setting (for example `Cmd+Shift+L`).
 
 ## Requirements
 
@@ -114,15 +116,17 @@ npm run watch                # rebuilds and restarts the plugin on save
 
 Other scripts:
 
-- `npm test`: unit tests for the hook state machine and the settings installer
+- `npm test`: unit tests (hook state machines, settings installers, renderer, session slots, profile)
 - `npm run build && npm run test:e2e`: runs the built plugin against a fake Stream Deck app (no hardware needed) and saves every key image to `test/out/`
 - `npm run pack`: validates and builds `dist/dev.antigravity.devdeck.streamDeckPlugin`, the file you double-click to install
 
+Images of removed keys and old designs are kept for reference in `archive/`.
+
 ## Notes and known limits
 
-- Commands run in your login shell (`$SHELL -l -c`) on macOS so Homebrew, nvm and friends are on the PATH. On Windows they run in `cmd.exe`.
 - "Waiting" comes from Claude Code's `PermissionRequest` hook (immediate) and its `permission_prompt` / `elicitation_*` notifications. "Idle" after a turn comes from the `Stop` hook.
-- Context % assumes a 200k window unless you pick 1M in the key's settings.
+- Session numbers count from the oldest running session, so an old idle session keeps slot 1. Close it, or set the keys to Auto, to bring a busier one forward.
+- The Next.js keys only check that something answers on the port: any server on port 3000 shows as `next dev`.
 - Sessions with no hook activity for 6 hours are dropped from the keys.
 
 ## License

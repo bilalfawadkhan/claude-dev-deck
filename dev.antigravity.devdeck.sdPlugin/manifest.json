@@ -59,7 +59,7 @@
 			"Name": "Claude Code Status",
 			"UUID": "dev.antigravity.devdeck.claude-status",
 			"Icon": "imgs/actions/claude-status-icon",
-			"Tooltip": "Live Claude Code session state: working, waiting for you, idle or error. Press to cycle sessions.",
+			"Tooltip": "Live Claude Code session state: working, waiting for you, idle or error. Set Session to 1 or 2 to keep the key on one session.",
 			"PropertyInspectorPath": "ui/claude-status.html",
 			"Controllers": [
 				"Keypad"
@@ -76,7 +76,7 @@
 			"Name": "Claude Code Context",
 			"UUID": "dev.antigravity.devdeck.claude-usage",
 			"Icon": "imgs/actions/claude-usage-icon",
-			"Tooltip": "Context window gauge for the current Claude Code session: green, yellow at 70%, red at 90%. Press to cycle to tokens, tool calls or session time.",
+			"Tooltip": "Context gauge, tokens, lines changed, mode, tool calls, session time or cost for a Claude Code session, or a 5-hour / weekly plan limit. Press to show the next one.",
 			"PropertyInspectorPath": "ui/claude-usage.html",
 			"Controllers": [
 				"Keypad"
@@ -93,7 +93,7 @@
 			"Name": "Claude Code Need You",
 			"UUID": "dev.antigravity.devdeck.claude-overview",
 			"Icon": "imgs/actions/claude-overview-icon",
-			"Tooltip": "How many Claude Code sessions need you right now. Turns amber above 0.",
+			"Tooltip": "How many Claude Code sessions need you, or, with Session set to 1 or 2, whether that session needs you.",
 			"PropertyInspectorPath": "ui/claude-overview.html",
 			"Controllers": [
 				"Keypad"
