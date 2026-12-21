@@ -24,6 +24,34 @@
 		</sdpi-item>
 		<p id="hooks-status" style="color:#9aa4b2;font-size:9pt;padding:0 12px">Live status comes from Claude Code hooks in ~/.claude/settings.json.</p>
 
+		<sdpi-item label="Section outline">
+			<sdpi-select setting="section" default="">
+				<option value="">Off</option>
+				<option value="single">Single key (full outline)</option>
+				<optgroup label="Block of keys">
+					<option value="top-left">Top left corner</option>
+					<option value="top">Top edge</option>
+					<option value="top-right">Top right corner</option>
+					<option value="left">Left edge</option>
+					<option value="middle">Inside (no line)</option>
+					<option value="right">Right edge</option>
+					<option value="bottom-left">Bottom left corner</option>
+					<option value="bottom">Bottom edge</option>
+					<option value="bottom-right">Bottom right corner</option>
+				</optgroup>
+				<optgroup label="One row of keys">
+					<option value="row-left">Left end</option>
+					<option value="row-middle">Middle</option>
+					<option value="row-right">Right end</option>
+				</optgroup>
+				<optgroup label="One column of keys">
+					<option value="col-top">Top end</option>
+					<option value="col-middle">Middle</option>
+					<option value="col-bottom">Bottom end</option>
+				</optgroup>
+			</sdpi-select>
+		</sdpi-item>
+		<p style="color:#9aa4b2;font-size:9pt;padding:0 12px">Keys of one product can share one outline. Pick where this key sits in its group, and each key draws its piece. The Dev Deck Outlined profile sets this for you.</p>
 		<script>
 			const { streamDeckClient } = SDPIComponents;
 			const statusEl = document.getElementById("hooks-status");

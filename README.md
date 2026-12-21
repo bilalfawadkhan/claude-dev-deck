@@ -31,7 +31,7 @@ Status keys show a spinner while an agent works, **!** when it needs you, and a 
 
 ## Profile
 
-One profile, **Dev Deck**, for the 15-key Stream Deck:
+Two profiles for the 15-key Stream Deck, with the same keys: **Dev Deck**, and **Dev Deck Outlined**, which puts each product's keys inside one shared outline (Claude Code in coral, Antigravity in its logo colours, Next.js in green):
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ One profile, **Dev Deck**, for the 15-key Stream Deck:
 | Row 2 | Claude Status 1 | Context 1 | Claude Status 2 | Context 2 | 5-hour limit |
 | Row 3 | Tokens 1 | Need you 1 | Tokens 2 | Need you 2 | Weekly limit |
 
-You can rearrange the keys like any profile. The profile file is generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
+You can rearrange the keys like any profile. Each key draws its own piece of the outline, set by **Section outline** in its settings (a corner, an edge, the end of a row, or a single key), so set it again if you move a key. The profile file is generated from `src/lib/profiles.ts` with `npm run profiles` (also run by `npm run pack`).
 
 ### Two Claude Code sessions side by side
 

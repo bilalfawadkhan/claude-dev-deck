@@ -2,7 +2,7 @@ import { action, type KeyDownEvent } from "@elgato/streamdeck";
 import { execFile } from "node:child_process";
 
 import { isListening } from "../lib/port";
-import { COLORS, OFF, type KeyImage } from "../lib/render";
+import { COLORS, FAMILY_ACCENT, OFF, type KeyImage, type Theme } from "../lib/render";
 import { formatElapsed } from "../lib/shell";
 import { LiveAction } from "./live-action";
 
@@ -11,6 +11,8 @@ type Settings = {
 	port?: string;
 	/** Name on the key. Default "next dev". */
 	label?: string;
+	/** Place in the Next.js section outline; when set, the switch lights green. */
+	section?: string;
 };
 
 const POLL_MS = 2000;
@@ -35,6 +37,7 @@ function openUrl(url: string): void {
  */
 @action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.next" })
 export class NextAction extends LiveAction<Settings> {
+	protected override theme: Theme = "nextjs";
 	/** Port -> when it started answering (undefined while down). */
 	private portUp = new Map<number, number | undefined>();
 	private poll?: NodeJS.Timeout;
@@ -44,7 +47,7 @@ export class NextAction extends LiveAction<Settings> {
 		const title = s.label?.trim() || "next dev";
 		const since = this.portUp.get(port);
 		if (since === undefined) return { kind: "toggle", on: false, accent: OFF, title, subtitle: `:${port} off` };
-		return { kind: "toggle", on: true, accent: COLORS.npm, title, subtitle: `:${port} · ${formatElapsed(Date.now() - since)}` };
+		return { kind: "toggle", on: true, accent: s.section ? FAMILY_ACCENT.nextjs : COLORS.npm, title, subtitle: `:${port} · ${formatElapsed(Date.now() - since)}` };
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {

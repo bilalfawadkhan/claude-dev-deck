@@ -6,17 +6,23 @@
  * frosted glass frame, with neon accents. Glows are radial gradients; there are no SVG
  * filters, so the key renders the same on the device as in a browser.
  *
- * Three families keep keys apart at a glance:
+ * Families keep keys apart at a glance:
  *   claude      - coral, with a neutral glass edge tinted by the accent
  *   antigravity - logo blue, with a light blue glass edge
+ *   nextjs      - Next.js server keys: drawn like dev keys, green in a section outline
  *   dev         - neutral glass with cool accents (git violet, npm sky, run cyan)
  * "Needs you" is amber in every family.
+ *
+ * Section outline (optional, the "Dev Deck Outlined" profile): keys of one product share one
+ * rounded outline. Each key draws its own piece of it from its `section` position, since every
+ * key is a separate screen. Claude coral, Antigravity a smooth sweep through its logo colours,
+ * Next.js green. A key with no section renders exactly as without this feature.
  *
  * This file must stay plain, erasable TypeScript: scripts and tests import it directly
  * with Node's type stripping.
  */
 
-export type Family = "dev" | "claude" | "antigravity";
+export type Family = "dev" | "claude" | "antigravity" | "nextjs";
 /** Kept as an alias: actions pick their palette family with `theme`. */
 export type Theme = Family;
 
@@ -31,6 +37,40 @@ export const FAMILY_ACCENT: Record<Family, string> = {
 	claude: "#e8875f",
 	antigravity: "#3186FF",
 	dev: "#9aa3b2",
+	nextjs: "#22c55e",
+};
+
+/** Section outline colours. Antigravity: its logo colours, swept from the top left. */
+export const SECTION_COLORS = {
+	claude: FAMILY_ACCENT.claude,
+	nextjs: FAMILY_ACCENT.nextjs,
+	antigravity: ["#3186FF", "#FC413D", "#FFCC00", "#00B95C"],
+} as const;
+
+/** A key's place in its section: column and row inside a group of cols x rows keys. */
+export type Group = { col: number; row: number; cols: number; rows: number };
+
+/**
+ * Section positions, as the `section` setting stores them. Each maps to the smallest group
+ * that gives the right piece of outline: a corner, a straight run, or a full ring.
+ */
+export const SECTIONS: Record<string, Group> = {
+	single: { col: 0, row: 0, cols: 1, rows: 1 },
+	"top-left": { col: 0, row: 0, cols: 2, rows: 2 },
+	top: { col: 1, row: 0, cols: 3, rows: 2 },
+	"top-right": { col: 1, row: 0, cols: 2, rows: 2 },
+	left: { col: 0, row: 1, cols: 2, rows: 3 },
+	middle: { col: 1, row: 1, cols: 3, rows: 3 },
+	right: { col: 1, row: 1, cols: 2, rows: 3 },
+	"bottom-left": { col: 0, row: 1, cols: 2, rows: 2 },
+	bottom: { col: 1, row: 1, cols: 3, rows: 2 },
+	"bottom-right": { col: 1, row: 1, cols: 2, rows: 2 },
+	"row-left": { col: 0, row: 0, cols: 2, rows: 1 },
+	"row-middle": { col: 1, row: 0, cols: 3, rows: 1 },
+	"row-right": { col: 1, row: 0, cols: 2, rows: 1 },
+	"col-top": { col: 0, row: 0, cols: 1, rows: 2 },
+	"col-middle": { col: 0, row: 1, cols: 1, rows: 3 },
+	"col-bottom": { col: 0, row: 1, cols: 1, rows: 2 },
 };
 
 /** Gauge zone colours: green under 70%, yellow 70 to 89%, red 90% and over. */
@@ -86,6 +126,8 @@ type Common = {
 	subtitle?: string;
 	/** Tiny badge text in the top right corner, e.g. a count. Glyph and status keys only. */
 	badge?: string;
+	/** Place in the product's section outline (a key of `SECTIONS`). Unset: no outline. */
+	section?: string;
 };
 
 /** Big glyph or short word, with a label underneath. Used by the dev command keys. */
@@ -160,7 +202,7 @@ export function statusColor(state: StatusState, family: Family): string {
 }
 
 /** Gradient ids for one image. */
-type Ids = { halo: string; glass: string; edge: string; top: string; bot: string };
+type Ids = { halo: string; glass: string; edge: string; top: string; bot: string; sweep: string; group?: Group };
 
 function radial(id: string, color: string, opacity: number): string {
 	return `<radialGradient id="${id}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
@@ -177,16 +219,41 @@ export function bezel(family: Family, accent: string, inner: string, ids: Ids): 
 				`<linearGradient id="${ids.edge}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3ecff"/><stop offset=".5" stop-color="${ANTIGRAVITY_COLORS.light}" stop-opacity=".45"/><stop offset="1" stop-color="#a9c4ff"/></linearGradient>`
 			: `<linearGradient id="${ids.glass}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".30"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/><stop offset="1" stop-color="${accent}" stop-opacity=".28"/></linearGradient>` +
 				`<linearGradient id="${ids.edge}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".1"/><stop offset="1" stop-color="${accent}" stop-opacity=".8"/></linearGradient>`;
-	const edge = family === "antigravity" ? `stroke-width="2" stroke-opacity=".9"` : `stroke-width="1.5"`;
+	const outlined = !!ids.group && family !== "dev";
+	// In a section, the key's own glass edge goes neutral so the shared outline carries the colour.
+	const edge = outlined
+		? `stroke="#ffffff" stroke-opacity=".18" stroke-width="1"`
+		: `stroke="url(#${ids.edge})" ${family === "antigravity" ? `stroke-width="2" stroke-opacity=".9"` : `stroke-width="1.5"`}`;
 	return [
 		`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">`,
 		`<defs>${radial(ids.halo, accent, 0.45)}${defs}</defs>`,
 		`<rect width="144" height="144" fill="#0a0a0c"/>`,
-		`<rect x="1" y="1" width="142" height="142" rx="26" fill="url(#${ids.glass})" stroke="url(#${ids.edge})" ${edge}/>`,
+		`<rect x="1" y="1" width="142" height="142" rx="26" fill="url(#${ids.glass})" ${edge}/>`,
+		outlined ? sectionOutline(family, ids.group as Group, ids.sweep) : "",
 		`<rect x="9" y="9" width="126" height="126" rx="19" fill="#030303" stroke="#ffffff" stroke-opacity=".12" stroke-width="1"/>`,
 		inner,
 		`</svg>`,
 	].join("");
+}
+
+/**
+ * The key's piece of its section outline: the whole group's rounded rectangle, shifted by the
+ * key's place in it. The 144x144 viewport clips it, so a corner key shows a rounded corner and
+ * a key between corners a straight run. The Antigravity sweep spans the whole group.
+ */
+function sectionOutline(family: Family, g: Group, sweepId: string): string {
+	const inset = 7;
+	const rect = `x="${inset - g.col * 144}" y="${inset - g.row * 144}" width="${g.cols * 144 - 2 * inset}" height="${g.rows * 144 - 2 * inset}" rx="22" fill="none"`;
+	let defs = "";
+	let stroke: string;
+	if (family === "antigravity") {
+		const [b, r, y, gr] = SECTION_COLORS.antigravity;
+		defs = `<defs><linearGradient id="${sweepId}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}"/><stop offset=".38" stop-color="${r}"/><stop offset=".66" stop-color="${y}"/><stop offset="1" stop-color="${gr}"/></linearGradient></defs>`;
+		stroke = `url(#${sweepId})`;
+	} else {
+		stroke = family === "nextjs" ? SECTION_COLORS.nextjs : SECTION_COLORS.claude;
+	}
+	return `${defs}<rect ${rect} stroke="${stroke}" stroke-width="9" stroke-opacity=".22"/><rect ${rect} stroke="${stroke}" stroke-width="4"/>`;
 }
 
 function halo(ids: Ids, cy: number, r: number): string {
@@ -357,7 +424,8 @@ function drawGlyph(k: GlyphKey, family: Family, ids: Ids): string {
 export function renderKeySvg(img: KeyImage): string {
 	const family = img.theme ?? "dev";
 	const id = hash(JSON.stringify(img));
-	const ids: Ids = { halo: `h${id}`, glass: `g${id}`, edge: `e${id}`, top: `t${id}`, bot: `b${id}` };
+	const group = img.section ? SECTIONS[img.section] : undefined;
+	const ids: Ids = { halo: `h${id}`, glass: `g${id}`, edge: `e${id}`, top: `t${id}`, bot: `b${id}`, sweep: `s${id}`, group };
 	switch (img.kind) {
 		case "status":
 			return drawStatus(img, family, ids);

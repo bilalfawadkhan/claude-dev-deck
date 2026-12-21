@@ -7,11 +7,33 @@ import { LAYOUTS, PAGE_IDS, PROFILE_NAMES } from "../src/lib/profiles.ts";
 
 const manifest = JSON.parse(fs.readFileSync("io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/manifest.json", "utf8"));
 
-test("one profile of 3 rows of 5 keys, starting with Back", () => {
-	assert.deepEqual(PAGE_IDS, ["deck"]);
-	assert.equal(LAYOUTS.deck.length, 3);
-	for (const row of LAYOUTS.deck) assert.equal(row.length, 5);
-	assert.equal(LAYOUTS.deck[0][0].action, "io.github.bilalfawadkhan.claude-dev-deck.back");
+test("two profiles of 3 rows of 5 keys, starting with Back", () => {
+	assert.deepEqual(PAGE_IDS, ["deck", "outlined"]);
+	for (const id of PAGE_IDS) {
+		assert.equal(LAYOUTS[id].length, 3);
+		for (const row of LAYOUTS[id]) assert.equal(row.length, 5);
+		assert.equal(LAYOUTS[id][0][0].action, "io.github.bilalfawadkhan.claude-dev-deck.back");
+	}
+});
+
+test("the outlined profile is the same layout with a section on every key but Back", () => {
+	const strip = ({ section, ...rest }) => rest;
+	LAYOUTS.deck.forEach((row, r) =>
+		row.forEach((k, c) => {
+			const o = LAYOUTS.outlined[r][c];
+			assert.equal(o.action, k.action);
+			assert.deepEqual(strip(o.settings ?? {}), k.settings ?? {});
+		}),
+	);
+	assert.equal(LAYOUTS.deck.flat().some((k) => k.settings?.section), false, "Dev Deck has no outline");
+	const sections = LAYOUTS.outlined.map((row) => row.map((k) => k.settings?.section ?? "-"));
+	assert.deepEqual(sections, [
+		["-", "row-left", "row-right", "row-left", "row-right"],
+		["top-left", "top", "top", "top", "top-right"],
+		["bottom-left", "bottom", "bottom", "bottom", "bottom-right"],
+	]);
+	const outlined = manifest.Profiles.find((p) => p.Name === PROFILE_NAMES.outlined);
+	assert.equal(outlined.DontAutoSwitchWhenInstalled, true, "installing does not switch to the outlined profile");
 });
 
 test("keys numbered 1 and 2 follow sessions 1 and 2", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { AMBER, GAUGE_COLORS, gaugeColor, LINES_COLORS, renderKey, renderKeySvg, shortCount, statusColor } from "../src/lib/render.ts";
+import { AMBER, FAMILY_ACCENT, GAUGE_COLORS, SECTION_COLORS, SECTIONS, gaugeColor, LINES_COLORS, renderKey, renderKeySvg, shortCount, statusColor } from "../src/lib/render.ts";
 
 const all = [
 	{ accent: "#a78bfa", glyph: "git", title: "main", subtitle: "↑1", badge: "3" },
@@ -91,4 +91,32 @@ test("lines changed: green added half over red removed half, dimmed without numb
 	assert.equal(shortCount(999), "999");
 	assert.equal(shortCount(124_000), "124k");
 	assert.equal(shortCount(1_200_000), "1.2M");
+});
+
+test("a key with no section draws no section outline", () => {
+	for (const k of all) assert.doesNotMatch(renderKeySvg(k), /rx="22"/);
+	// The Next.js family looks the same as dev keys outside a section.
+	const on = { kind: "toggle", on: true, accent: "#38bdf8", title: "next dev" };
+	const noIds = (svg) => svg.replace(/ id="[^"]+"/g, "").replace(/url\(#[^)]+\)/g, "url()");
+	assert.equal(noIds(renderKeySvg({ ...on, theme: "nextjs" })), noIds(renderKeySvg(on)));
+});
+
+test("section keys draw their piece of one shared outline in the product colour", () => {
+	const claude = renderKeySvg({ kind: "status", state: "waiting", theme: "claude", section: "top-left" });
+	assert.ok(claude.includes(`stroke="${SECTION_COLORS.claude}" stroke-width="4"`), "coral line even when the key is amber");
+	assert.match(claude, /<rect x="7" y="7" width="274" height="274" rx="22"/, "top-left corner of a 2x2 group");
+	const right = renderKeySvg({ kind: "toggle", on: true, theme: "nextjs", accent: FAMILY_ACCENT.nextjs, section: "row-right" });
+	assert.ok(right.includes(`stroke="${SECTION_COLORS.nextjs}"`));
+	assert.match(right, /<rect x="-137" y="7" width="274" height="130" rx="22"/, "right end of a 2-key row");
+	const agy = renderKeySvg({ kind: "status", state: "working", theme: "antigravity", section: "row-left" });
+	for (const c of SECTION_COLORS.antigravity) assert.ok(agy.includes(`stop-color="${c}"`), c);
+	assert.match(agy, /stroke="url\(#s[0-9a-z]+\)" stroke-width="4"/, "one smooth sweep");
+	for (const section of Object.keys(SECTIONS)) {
+		for (const theme of ["claude", "antigravity", "nextjs"]) {
+			assert.doesNotMatch(renderKeySvg({ kind: "counter", count: 1, theme, section }), /<filter|NaN|undefined/);
+		}
+	}
+	// Unknown positions and dev keys draw nothing extra.
+	assert.doesNotMatch(renderKeySvg({ kind: "back", section: "top" }), /rx="22"/);
+	assert.doesNotMatch(renderKeySvg({ kind: "status", state: "idle", theme: "claude", section: "nonsense" }), /rx="22"/);
 });

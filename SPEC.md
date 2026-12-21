@@ -28,9 +28,12 @@ See `docs/design/neon-ring-glass-corners.png` and `docs/design/key-types-b1.png`
 - Gradient ids must be unique per SVG if several are ever inlined together.
 - Colours:
   - **Claude Code keys:** coral `#e8875f`.
-  - **Antigravity keys:** logo blue `#3186FF`, glass edge light blue (`#e3ecff` to `#a9c4ff`) so they read as Antigravity at a glance. Not the four logo colours.
+  - **Antigravity keys:** logo blue `#3186FF`, glass edge light blue (`#e3ecff` to `#a9c4ff`) so they read as Antigravity at a glance. Not the four logo colours, except in the section outline below.
   - **Needs you:** amber `#f5b041` on every key, both families.
   - **Dev keys** (Next.js server status, Back): keep the neutral or cool accent from the B1 previews.
+- **Section outlines** (agreed 2026-12-21, only in the **Dev Deck Outlined** profile): each product's keys share one rounded outline, so the deck splits into sections. Claude Code keys: coral `#e8875f`. Antigravity keys: one smooth sweep through its logo colours (`#3186FF`, `#FC413D`, `#FFCC00`, `#00B95C`); this is the one place the four logo colours are used. Next.js keys: green `#22c55e`, and their switch lights green. Back has no outline.
+  - Every key is its own screen, so each key draws its piece of the outline from its **Section outline** setting (`section`: corner, edge, row end, column end, single or inside). The outline follows the product, never the state, and the key's own glass edge turns neutral.
+  - A key with no section looks exactly as before.
 - Replace `src/lib/render.ts` (the old frosted-panel style) with the B1 renderer. `npm run images` must still produce the static PNGs from the same renderer.
 
 ### Key types
@@ -55,7 +58,10 @@ See `docs/design/gauge-full-ring.png`.
 
 ## 4. Profile and layout
 
-One profile, **Dev Deck**, three rows of five keys, shipped in the manifest (`Profiles`). It is generated from `src/lib/profiles.ts` by `npm run profiles`. The design was approved on 2026-12-20 (`docs/profile-preview.png`).
+Two profiles with the same keys, three rows of five, shipped in the manifest (`Profiles`) and generated from `src/lib/profiles.ts` by `npm run profiles`:
+
+- **Dev Deck**: no outlines. The design was approved on 2026-12-20 (`docs/profile-preview.png`). Stream Deck switches to it on install.
+- **Dev Deck Outlined** (2026-12-21): the same layout with section outlines (section 3). Antigravity and Next.js are a row of two keys each; the Claude keys are one block of five by two. Installing does not switch to it.
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |

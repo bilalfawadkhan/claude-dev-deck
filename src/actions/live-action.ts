@@ -56,7 +56,10 @@ export abstract class LiveAction<T extends JsonObject> extends SingletonAction<T
 	}
 
 	protected async draw(action: KeyAction<T>): Promise<void> {
-		const image = renderKey({ theme: this.theme, ...this.view(action.id, this.settings(action.id)) });
+		const settings = this.settings(action.id);
+		// Every key may carry a `section` setting: its piece of the product's section outline.
+		const section = typeof settings.section === "string" && settings.section ? settings.section : undefined;
+		const image = renderKey({ theme: this.theme, ...this.view(action.id, settings), ...(section ? { section } : {}) });
 		if (this.lastImage.get(action.id) === image) return;
 		this.lastImage.set(action.id, image);
 		await action.setTitle("");

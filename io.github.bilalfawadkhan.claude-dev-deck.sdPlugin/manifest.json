@@ -153,6 +153,12 @@
 			"DeviceType": 0,
 			"Readonly": false,
 			"DontAutoSwitchWhenInstalled": false
+		},
+		{
+			"Name": "Dev Deck Outlined",
+			"DeviceType": 0,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": true
 		}
 	]
 }
