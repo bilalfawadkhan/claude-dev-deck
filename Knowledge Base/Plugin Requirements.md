@@ -2,7 +2,7 @@
 
 The requirements for Dev Deck for Claude Code, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
 
-Last updated 2026-12-21, renamed to Dev Deck for Claude Code.
+Last updated 2026-12-21, manifest Author set to Bilal Fawad Khan.
 
 > **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs (done), then version 0.1.1 (done).
 

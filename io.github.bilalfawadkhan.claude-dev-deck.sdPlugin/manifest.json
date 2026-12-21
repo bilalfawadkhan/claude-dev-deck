@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "Dev Deck for Claude Code",
 	"Version": "0.1.1.0",
-	"Author": "Dev Deck for Claude Code contributors",
+	"Author": "Bilal Fawad Khan",
 	"Actions": [
 		{
 			"Name": "Next.js Server",
