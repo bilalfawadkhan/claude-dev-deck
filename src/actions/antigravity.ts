@@ -3,7 +3,7 @@ import type { JsonValue } from "@elgato/utils";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { apply as applyHooks, isInstalled as hooksInstalled } from "../../hooks/install-antigravity-hooks.mjs";
+import { apply as applyHooks, isInstalled as hooksInstalled, refresh as refreshHooks } from "../../hooks/install-antigravity-hooks.mjs";
 import { antigravityMonitor } from "../lib/antigravity-monitor";
 import { folderOf, type AgySession, type AgyState } from "../lib/antigravity-state";
 import { ANTIGRAVITY_COLORS, type KeyImage, type StatusState, type Theme } from "../lib/render";
@@ -12,6 +12,15 @@ import { LiveAction } from "./live-action";
 
 /** Hook script shipped inside the .sdPlugin folder (copied there at build). */
 const HOOK_SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "antigravity-hook.mjs");
+
+// A plugin update replaces the bundled scripts but not the copies the hooks run, so bring
+// those up to date once at load.
+try {
+	const updated = refreshHooks({ hookSource: HOOK_SOURCE });
+	if (updated.length) streamDeck.logger.info(`Updated installed Antigravity scripts: ${updated.join(", ")}`);
+} catch (err) {
+	streamDeck.logger.warn(`Could not update installed Antigravity scripts: ${(err as Error).message}`);
+}
 
 const RING: Record<AgyState, StatusState> = { working: "working", waiting: "waiting", idle: "idle", error: "error" };
 

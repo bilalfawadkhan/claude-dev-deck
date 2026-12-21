@@ -85,6 +85,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | Status line saves per session: exact context use, lines added and removed, cost (`~/.claude/streamdeck/context/<session_id>.json`) | Done (lines and cost added in step 3). **`[NEEDS CHECK]`** on the device |
 | Permission mode from the hook (`permission_mode`) for the Mode key; Bypass shows red | Done |
 | Hook is silent and always exits 0 | Done |
+| Plugin updates reach the installed hook copies: at load, copies in `~/.claude/streamdeck/` and `~/.gemini/streamdeck/` that differ from the plugin's own are replaced; config files are not touched | Done (2026-12-21) |
 
 ### Antigravity
 
@@ -162,9 +163,9 @@ Shared base: `LiveAction` (redraws only when the image changes). `CommandKey` an
 | --- | --- |
 | `claude-hook.mjs` | `reduce` (session state machine), `describeTool` (short text for a tool call) |
 | `claude-statusline.mjs` | `planFrom` (5-hour and weekly limits from the status line JSON), `contextFrom` (per-session context use, lines changed and cost), `statusText` (the line shown under the prompt); saves `~/.claude/streamdeck/plan.json` and `context/<session_id>.json` |
-| `install-hooks.mjs` | `apply`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `statusLineState`: merges the hooks and status line into `~/.claude/settings.json`, keeps a backup, never replaces someone else's status line |
+| `install-hooks.mjs` | `apply`, `refresh`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `statusLineState`: merges the hooks and status line into `~/.claude/settings.json`, keeps a backup, never replaces someone else's status line |
 | `antigravity-hook.mjs` | `reduce`, `describeTool`, `responseFor` (the reply Antigravity expects) |
-| `install-antigravity-hooks.mjs` | `apply`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `ourGroup`, `hookCommand`, `findNode`: merges into `~/.gemini/config/hooks.json` with a backup |
+| `install-antigravity-hooks.mjs` | `apply`, `refresh`, `withOurHooks`, `withoutOurHooks`, `isInstalled`, `ourGroup`, `hookCommand`, `findNode`: merges into `~/.gemini/config/hooks.json` with a backup |
 | `install.mjs` | Command line: `npm run hooks:install` / `hooks:uninstall` |
 
 ### Libraries (`src/lib/`)

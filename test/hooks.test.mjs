@@ -6,7 +6,8 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { describeTool, reduce } from "../hooks/claude-hook.mjs";
-import { apply, HOOK_EVENTS, HOOK_MARKER, withOurHooks, withoutOurHooks } from "../hooks/install-hooks.mjs";
+import { apply, HOOK_EVENTS, HOOK_MARKER, refresh, withOurHooks, withoutOurHooks } from "../hooks/install-hooks.mjs";
+import { refresh as refreshAgy } from "../hooks/install-antigravity-hooks.mjs";
 
 const base = { session_id: "abc", cwd: "/work/shop-api", transcript_path: "/t.jsonl" };
 
@@ -78,4 +79,31 @@ test("installer end to end in a temp home, then the hook writes and removes a st
 	apply({ home, uninstall: true });
 	const after = JSON.parse(fs.readFileSync(path.join(home, ".claude", "settings.json"), "utf8"));
 	assert.deepEqual(after, { theme: "dark" });
+});
+
+test("refresh updates stale installed copies and nothing else", () => {
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), "devdeck-home-"));
+	const hookSource = path.resolve("hooks/claude-hook.mjs");
+	assert.deepEqual(refresh({ home, hookSource }), [], "nothing installed: nothing to refresh");
+
+	apply({ home, hookSource });
+	const settingsFile = path.join(home, ".claude", "settings.json");
+	const settingsBefore = fs.readFileSync(settingsFile, "utf8");
+	assert.deepEqual(refresh({ home, hookSource }), [], "fresh copies are left alone");
+
+	const statusline = path.join(home, ".claude", "streamdeck", "claude-statusline.mjs");
+	fs.writeFileSync(statusline, "// old version\n");
+	assert.deepEqual(refresh({ home, hookSource }), ["claude-statusline.mjs"]);
+	assert.equal(fs.readFileSync(statusline, "utf8"), fs.readFileSync(path.resolve("hooks/claude-statusline.mjs"), "utf8"));
+	assert.equal(fs.readFileSync(settingsFile, "utf8"), settingsBefore, "settings.json is not touched");
+
+	// Someone else's status line: our copy is not refreshed.
+	fs.writeFileSync(settingsFile, JSON.stringify({ ...JSON.parse(settingsBefore), statusLine: { type: "command", command: "my-line" } }));
+	fs.writeFileSync(statusline, "// old version\n");
+	assert.deepEqual(refresh({ home, hookSource }), []);
+});
+
+test("antigravity refresh does nothing when the hook is not installed", () => {
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), "devdeck-home-"));
+	assert.deepEqual(refreshAgy({ home, hookSource: path.resolve("hooks/antigravity-hook.mjs") }), []);
 });

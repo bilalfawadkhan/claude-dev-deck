@@ -6,3 +6,4 @@ export declare function withOurHooks(settings: unknown, hookPath: string, status
 export declare function statusLineState(home?: string): "ours" | "other" | "none";
 export declare function isInstalled(home?: string): boolean;
 export declare function apply(opts: { uninstall?: boolean; hookSource?: string; home?: string }): string;
+export declare function refresh(opts: { hookSource?: string; home?: string }): string[];

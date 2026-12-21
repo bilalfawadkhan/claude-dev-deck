@@ -158,3 +158,17 @@ export function apply({ uninstall = false, hookSource, home, node } = {}) {
 		? `Removed Dev Deck hooks from ${p.hooksFile}`
 		: `Installed Dev Deck hooks for ${HOOK_EVENTS.length} Antigravity events in ${p.hooksFile}. Start a new Antigravity conversation to pick them up.`;
 }
+
+/**
+ * Brings the copied hook in ~/.gemini/streamdeck/ up to date with the plugin's own, so a
+ * plugin update reaches a hook installed by an older version. Only an existing copy is
+ * replaced; hooks.json is never touched. Returns the names of the files that were updated.
+ */
+export function refresh({ hookSource, home } = {}) {
+	const { hookTarget } = paths(home);
+	if (!hookSource || !isInstalled(home) || !fs.existsSync(hookSource) || !fs.existsSync(hookTarget)) return [];
+	const want = fs.readFileSync(hookSource);
+	if (want.equals(fs.readFileSync(hookTarget))) return [];
+	fs.writeFileSync(hookTarget, want);
+	return ["antigravity-hook.mjs"];
+}

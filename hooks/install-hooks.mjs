@@ -144,3 +144,27 @@ export function apply({ uninstall = false, hookSource, home } = {}) {
 			: " Your own status line was kept, so the Plan limit key has no data.";
 	return `Installed Dev Deck hooks for ${HOOK_EVENTS.length} events in ${p.settings}.${plan} Restart open Claude Code sessions to pick them up.`;
 }
+
+/** Copies `source` over `target` when the target exists and its bytes differ. */
+function refreshCopy(source, target) {
+	if (!source || !fs.existsSync(source) || !fs.existsSync(target)) return false;
+	const want = fs.readFileSync(source);
+	if (want.equals(fs.readFileSync(target))) return false;
+	fs.writeFileSync(target, want);
+	return true;
+}
+
+/**
+ * Brings the copied scripts in ~/.claude/streamdeck/ up to date with the plugin's own, so a
+ * plugin update reaches hooks that were installed by an older version. Only copies that
+ * already exist are replaced (the status line only while it is ours); settings.json is
+ * never touched. Returns the names of the files that were updated.
+ */
+export function refresh({ hookSource, home } = {}) {
+	const p = paths(home);
+	if (!hookSource || !isInstalled(home)) return [];
+	const updated = [];
+	if (refreshCopy(hookSource, p.hookTarget)) updated.push("claude-hook.mjs");
+	if (statusLineState(home) === "ours" && refreshCopy(path.join(path.dirname(hookSource), "claude-statusline.mjs"), p.statuslineTarget)) updated.push("claude-statusline.mjs");
+	return updated;
+}

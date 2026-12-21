@@ -3,7 +3,7 @@ import type { JsonValue } from "@elgato/utils";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { apply as applyHooks, isInstalled as hooksInstalled, statusLineState } from "../../hooks/install-hooks.mjs";
+import { apply as applyHooks, isInstalled as hooksInstalled, refresh as refreshHooks, statusLineState } from "../../hooks/install-hooks.mjs";
 import { claudeMonitor, contextReading, currentWindow, slotOrder, untilReset, type ClaudeSession, type ClaudeState } from "../lib/claude-monitor";
 import { AMBER, CLAUDE_COLORS as COLORS, DANGER, DONE, type KeyImage, type StatusState, type Theme } from "../lib/render";
 import { formatCost, formatCount, formatDuration, formatElapsed } from "../lib/shell";
@@ -11,6 +11,15 @@ import { LiveAction } from "./live-action";
 
 /** Path of the hook script shipped inside the .sdPlugin folder (copied there at build). */
 const HOOK_SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "claude-hook.mjs");
+
+// A plugin update replaces the bundled scripts but not the copies the hooks run, so bring
+// those up to date once at load.
+try {
+	const updated = refreshHooks({ hookSource: HOOK_SOURCE });
+	if (updated.length) streamDeck.logger.info(`Updated installed Claude scripts: ${updated.join(", ")}`);
+} catch (err) {
+	streamDeck.logger.warn(`Could not update installed Claude scripts: ${(err as Error).message}`);
+}
 
 /** Ring state for each Claude state. Compacting is work in progress, so it spins too. */
 const RING: Record<ClaudeState, StatusState> = {
