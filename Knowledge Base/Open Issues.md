@@ -2,7 +2,7 @@
 
 Problems and unknowns in Dev Deck for Claude Code that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
-Last updated 2026-12-21, manifest Author set to Bilal Fawad Khan.
+Last updated 2026-12-21, manifest Author and LICENSE copyright set to Bilal Fawad Khan.
 
 > On 2026-12-20 every key that sent keystrokes or ran commands was removed. Issues that only concerned those keys are marked **Removed** below and kept for the record.
 
@@ -141,7 +141,7 @@ The hook files and their paths are unchanged, so Claude Code's settings need not
 
 The display name changed from **Claude Dev Deck** to **Dev Deck for Claude Code**, so it reads as a tool for Claude Code and not as an Anthropic product. Elgato's product guidelines bar names that infringe trademarks. The README now says the project is independent and not endorsed by Anthropic or Elgato. The manifest `Name` and `Category`, the profile, the gallery images and the docs were updated.
 
-The manifest `Author` is now **Bilal Fawad Khan**, to match the Maker Console organization name.
+The manifest `Author` and the LICENSE copyright are now **Bilal Fawad Khan**, to match the Maker Console organization name.
 
 The plugin UUID (`io.github.bilalfawadkhan.claude-dev-deck`) and the install file name (`claude-dev-deck.streamDeckPlugin`) are unchanged, so no reinstall is needed. Elgato says UUIDs must not change after publishing, so if `claude` should come out of the UUID, it must happen before the first Marketplace upload, and it needs a clean reinstall like issue 22.
 
