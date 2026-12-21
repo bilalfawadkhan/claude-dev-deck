@@ -12,6 +12,7 @@
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e-harness.mjs",
     "images": "node scripts/make-images.mjs",
+    "marketing": "node scripts/make-marketing.mjs",
     "profiles": "node scripts/make-profiles.mjs",
     "hooks:install": "node hooks/install.mjs --all",
     "hooks:uninstall": "node hooks/install.mjs --all --uninstall",

@@ -2,7 +2,7 @@
 
 The requirements for Claude Dev Deck, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
 
-Last updated 2026-12-20, step 1 of the status-keys-only rework.
+Last updated 2026-12-21, marketplace gallery images.
 
 > **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs (done), then version 0.1.1 (done).
 
@@ -46,6 +46,7 @@ Last updated 2026-12-20, step 1 of the status-keys-only rework.
 | Unique gradient ids per SVG | Done |
 | Colours: Claude coral `#e8875f`, Antigravity blue `#3186FF` with light blue edge, Needs-you amber `#f5b041`, Dev keys neutral/cool | Done |
 | `npm run images` builds the static PNGs from the same renderer | Done |
+| Marketplace gallery images (3 profile variations and 2 labelled key guides, 1920x960) in `Publication Folder/`, drawn with the same renderer | Done (2026-12-21) |
 | Key types: live status, toggle, gauge, counter, back, glyph (shortcut and folder removed 2026-12-20) | Done |
 | Lines changed key: "split halves" design, green top half (+added), red bottom half (−removed), folder name in a coral pill. Approved 2026-12-20; design files in `docs/design/lines-changed/` | Done (step 3): `kind: "lines"` in `render.ts` |
 | Gauge fills the key; name, percentage and reset time or amount inside the ring | Done. Percentage made smaller and the detail line larger on request (2026-12-08) |
@@ -191,6 +192,7 @@ Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts
 | `npm run pack` | Build, regenerate profiles, validate, and write `dist/claude-dev-deck.streamDeckPlugin` |
 | `npm run profiles` | Writes `Dev Deck.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
 | `npm run images` | Regenerates the action and key PNGs from the renderer |
+| `npm run marketing` | Rebuilds the five gallery images in `Publication Folder/` (`scripts/make-marketing.mjs`) |
 | `npm test` | Unit tests (43) |
 | `npm run test:e2e` | Runs the built plugin against a fake Stream Deck and saves every key image to `test/out/` |
 | `npm run hooks:install` / `hooks:uninstall` | Installs or removes the Claude Code and Antigravity hooks |

@@ -2,7 +2,7 @@
 
 Problems and unknowns in Claude Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
-Last updated 2026-12-20, step 1 of the status-keys-only rework.
+Last updated 2026-12-21, marketplace gallery images.
 
 > On 2026-12-20 every key that sent keystrokes or ran commands was removed. Issues that only concerned those keys are marked **Removed** below and kept for the record.
 
@@ -142,3 +142,4 @@ The hook files and their paths are unchanged, so Claude Code's settings need not
 - `npm run images` changes `imgs/plugin/marketplace@2x.png` slightly on every run; it is reverted before each commit.
 - On 2026-12-20 one `npm test` run, straight after typecheck, had 1 failure that did not repeat in 10 later runs. The name was not captured. The likely suspects are the two timing tests: `next.test.mjs` (a server on a random port must start within 4 s) and the Antigravity hook's 5 s answer test. If it happens again, note which one.
 - The profile file embeds the plugin version, so it changes whenever the version does.
+- The marketplace gallery images in `Publication Folder/` (`npm run marketing`) are 1920x960, the size assumed for the Elgato Marketplace gallery. Check it in the Maker Console before uploading. They use made-up example data (folders `shop-api`, `web-app`, `landing`), and must be rebuilt after any change to the key art or the profile layout.
