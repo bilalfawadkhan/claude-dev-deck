@@ -17,13 +17,13 @@ import zlib from "node:zlib";
 
 import { LAYOUTS, PAGE_IDS, PROFILE_NAMES } from "../src/lib/profiles.ts";
 
-const pluginDir = process.argv[2] ?? "dev.antigravity.devdeck.sdPlugin";
+const pluginDir = process.argv[2] ?? "io.github.bilalfawadkhan.claude-dev-deck.sdPlugin";
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, "manifest.json"), "utf8"));
 const actionNames = Object.fromEntries(manifest.Actions.map((a) => [a.UUID, a.Name]));
 
 /** A stable UUID (v4 layout) from a name. */
 function uuid(name) {
-	const h = crypto.createHash("sha256").update(`antigravity-dev-deck:${name}`).digest("hex");
+	const h = crypto.createHash("sha256").update(`claude-dev-deck:${name}`).digest("hex");
 	return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h[16], 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 

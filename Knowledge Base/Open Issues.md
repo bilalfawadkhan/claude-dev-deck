@@ -1,6 +1,6 @@
 # Open Issues
 
-Problems and unknowns in Antigravity Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
+Problems and unknowns in Claude Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
 Last updated 2026-12-20, step 1 of the status-keys-only rework.
 
@@ -130,6 +130,12 @@ A session that started earlier is always Session 1, even if it is idle in anothe
 ### 19. Something on port 3000 shows as "next dev" running
 
 The Next.js key only checks that the port answers. Any other server on that port reads as on.
+
+### 22. Renamed to Claude Dev Deck (2026-12-21) — needs a clean reinstall
+
+The plugin ID changed from `dev.antigravity.devdeck` to `io.github.bilalfawadkhan.claude-dev-deck` (reverse of a domain the owner controls, as Stream Deck asks), the display name to **Claude Dev Deck**, and the install file to `dist/claude-dev-deck.streamDeckPlugin` (`npm run pack` renames the file Stream Deck writes). Stream Deck sees a new plugin: uninstall **Antigravity Dev Deck**, delete its Dev Deck profile, then install the new file and let it add the new profile. Keys don't carry over.
+
+The hook files and their paths are unchanged, so Claude Code's settings need nothing. The Antigravity hook group in `~/.gemini/config/hooks.json` is now `claude-dev-deck`; an existing `antigravity-dev-deck` group still counts as installed and keeps working, and is replaced the next time the hooks are installed.
 
 ## Housekeeping
 

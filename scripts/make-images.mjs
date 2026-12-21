@@ -23,7 +23,7 @@ function load() {
 }
 const { chromium } = load();
 
-const out = "dev.antigravity.devdeck.sdPlugin/imgs";
+const out = "io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/imgs";
 const keys = {
 	next: { kind: "toggle", on: false, accent: OFF, title: "next dev", subtitle: ":3000 off" },
 	"agy-status": { theme: "antigravity", kind: "status", state: "working", title: "Antigravity", subtitle: "status" },

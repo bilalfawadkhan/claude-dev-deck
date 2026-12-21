@@ -1,4 +1,4 @@
-// Installs (or removes) the Antigravity Dev Deck hooks in ~/.gemini/config/hooks.json, the
+// Installs (or removes) the Claude Dev Deck hooks in ~/.gemini/config/hooks.json, the
 // user-global hooks file that the Antigravity desktop app, IDE and agy CLI all read.
 // Library used by the plugin's Antigravity keys and by hooks/install.mjs (CLI).
 //
@@ -6,7 +6,7 @@
 // one group, GROUP, and never touch the others. Tool events take matcher groups; the other
 // events take a flat list of handlers:
 //
-//   { "antigravity-dev-deck": {
+//   { "claude-dev-deck": {
 //       "SessionStart": [ { "type": "command", "command": "node \".../antigravity-hook.mjs\" SessionStart", "timeout": 5 } ],
 //       "PreToolUse":   [ { "matcher": "*", "hooks": [ { "type": "command", "command": "...", "timeout": 5 } ] } ],
 //       ... } }
@@ -22,7 +22,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const GROUP = "antigravity-dev-deck";
+export const GROUP = "claude-dev-deck";
+/** Group names used by older versions: removed on install or uninstall, and still count as installed. */
+export const LEGACY_GROUPS = ["antigravity-dev-deck"];
 export const HOOK_MARKER = "streamdeck/antigravity-hook.mjs";
 export const TOOL_EVENTS = ["PreToolUse", "PostToolUse"];
 export const HOOK_EVENTS = ["SessionStart", "PreInvocation", "PreToolUse", "PostToolUse", "PostInvocation", "Stop"];
@@ -77,7 +79,7 @@ export function ourGroup(program, hookPath) {
 /** Returns a copy of the hooks config without our group. */
 export function withoutOurHooks(config) {
 	const out = structuredClone(config ?? {});
-	delete out[GROUP];
+	for (const g of [GROUP, ...LEGACY_GROUPS]) delete out[g];
 	return out;
 }
 
@@ -89,7 +91,7 @@ export function withOurHooks(config, program, hookPath) {
 export function isInstalled(home) {
 	try {
 		const config = JSON.parse(fs.readFileSync(paths(home).hooksFile, "utf8"));
-		return JSON.stringify(config?.[GROUP] ?? "").includes(HOOK_MARKER);
+		return [GROUP, ...LEGACY_GROUPS].some((g) => JSON.stringify(config?.[g] ?? "").includes(HOOK_MARKER));
 	} catch {
 		return false;
 	}

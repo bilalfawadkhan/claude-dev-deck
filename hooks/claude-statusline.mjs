@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Antigravity Dev Deck: Claude Code status line.
+// Claude Dev Deck: Claude Code status line.
 //
 // Claude Code runs the status line command after each assistant message and passes the
 // session as JSON on stdin. For Pro and Max plans that JSON has `rate_limits` (the 5-hour

@@ -1,4 +1,4 @@
-# Antigravity Dev Deck: build spec
+# Claude Dev Deck: build spec
 
 Decisions agreed with Hunter on 2026-12-04, changed by the status-keys-only rework on 2026-12-20 (every key that pressed keys or ran commands was removed; the old pages are kept for reference in `archive/`). Build exactly this. Anything marked **(guess)** must be checked on a real machine before it is relied on. Reference images are in `docs/design/`.
 
@@ -16,7 +16,7 @@ It only shows status: which agent is working, which session needs you, context a
 
 - `@elgato/streamdeck` 3.0.7, SDKVersion 3, Stream Deck 7.1+, macOS 12+ and Windows 10+.
 - Node 24, ESM, TypeScript, rollup. `@elgato/cli` for `validate`, `pack`, `link` and `restart`.
-- Plugin UUID `dev.antigravity.devdeck`. Keep it.
+- Plugin UUID `io.github.bilalfawadkhan.claude-dev-deck`. Keep it.
 - Target device: 15-key Stream Deck (5 columns, 3 rows). **(assumed, not confirmed by Hunter)**
 
 ## 3. Visual theme: "B1 glass bezel"

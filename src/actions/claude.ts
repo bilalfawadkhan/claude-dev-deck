@@ -135,7 +135,7 @@ type StatusSettings = FilterSettings;
  * A numbered key (Session 1 to 4) stays on its session; an Auto key follows the session that
  * needs you most, and a press cycles through sessions when several are running.
  */
-@action({ UUID: "dev.antigravity.devdeck.claude-status" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.claude-status" })
 export class ClaudeStatusAction extends ClaudeKey<StatusSettings> {
 	private selected = new Map<string, string>(); // key id -> session id
 
@@ -218,7 +218,7 @@ function clock(ms: number): string {
  * tool calls, session time or cost. On a Tokens key a press moves to the next one. Context and
  * plan limit (metric "plan", 5-hour or weekly) keys are fixed gauges: a press re-reads the files.
  */
-@action({ UUID: "dev.antigravity.devdeck.claude-usage" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.claude-usage" })
 export class ClaudeUsageAction extends ClaudeKey<UsageSettings> {
 	private metricOverride = new Map<string, UsageMetric>();
 
@@ -330,7 +330,7 @@ function metricLabel(m: UsageMetric): string {
  * amber above 0, and at 0 how many are working. On a numbered key (Session 1 to 4): a flag for
  * that one session, green "OK" or amber "!" with what it is asking for.
  */
-@action({ UUID: "dev.antigravity.devdeck.claude-overview" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.claude-overview" })
 export class ClaudeOverviewAction extends ClaudeKey<FilterSettings> {
 	protected view(_id: string, s: FilterSettings): KeyImage {
 		if (this.needsSetup()) return setupView();

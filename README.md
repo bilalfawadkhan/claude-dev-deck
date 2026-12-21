@@ -1,4 +1,4 @@
-# Antigravity Dev Deck
+# Claude Dev Deck
 
 A free, open source (MIT) Elgato Stream Deck plugin for developers who use Antigravity, Claude Code and Next.js. It is a status deck: see at a glance which agent is working, which Claude Code session is waiting for you, how full each context window is, how much of your plan you have used, and whether your dev servers are up.
 
@@ -8,7 +8,7 @@ A free, open source (MIT) Elgato Stream Deck plugin for developers who use Antig
 
 ## Install
 
-1. Build the plugin with `npm install && npm run pack`, or download `dev.antigravity.devdeck.streamDeckPlugin` from a release.
+1. Build the plugin with `npm install && npm run pack`, or download `claude-dev-deck.streamDeckPlugin` from a release.
 2. Double-click the file. Stream Deck asks to install the plugin, then offers the **Dev Deck** profile (see [Profile](#profile)).
 3. For live status, press a Claude Code or Antigravity key while it shows **Setup** (or run `npm run hooks:install` from this repo). This installs the hooks; each installer merges into your settings and keeps a backup. Details in the two hook sections below.
 
@@ -95,7 +95,7 @@ Some Antigravity versions skip the stop or tool-finished events (reported for ID
 
 ### Install the Antigravity hooks
 
-Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `antigravity-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
+Press the Antigravity Status or Need You key while it shows **Setup**, or use **Install / repair hooks** in its settings. This copies the hook script to `~/.gemini/streamdeck/antigravity-hook.mjs` and adds one group named `claude-dev-deck` to `~/.gemini/config/hooks.json`. Your other hook groups are kept, and a backup is saved as `hooks.json.devdeck-backup`. Start a new Antigravity conversation afterwards.
 
 The installer needs Node.js. It looks up `node` (on macOS, the absolute path from your login shell, because apps started from the Dock get a minimal PATH), runs the hook once with it, and changes nothing if that fails. If you later move or remove that Node.js (for example by switching versions with nvm), press **Install / repair hooks** again.
 
@@ -110,7 +110,7 @@ The installer needs Node.js. It looks up `node` (on macOS, the absolute path fro
 ```bash
 npm install
 npm install -g @elgato/cli   # the `streamdeck` command
-streamdeck link dev.antigravity.devdeck.sdPlugin
+streamdeck link io.github.bilalfawadkhan.claude-dev-deck.sdPlugin
 npm run watch                # rebuilds and restarts the plugin on save
 ```
 
@@ -118,7 +118,7 @@ Other scripts:
 
 - `npm test`: unit tests (hook state machines, settings installers, renderer, session slots, profile)
 - `npm run build && npm run test:e2e`: runs the built plugin against a fake Stream Deck app (no hardware needed) and saves every key image to `test/out/`
-- `npm run pack`: validates and builds `dist/dev.antigravity.devdeck.streamDeckPlugin`, the file you double-click to install
+- `npm run pack`: validates and builds `dist/claude-dev-deck.streamDeckPlugin`, the file you double-click to install
 
 Images of removed keys and old designs are kept for reference in `archive/`.
 

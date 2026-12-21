@@ -26,26 +26,26 @@ const agy = (event, ev) => execFileSync("node", [root + "/hooks/antigravity-hook
 const images = {}; const events = [];
 const wss = new WebSocketServer({ port: 28197 });
 const keys = [
-  ["claude-status", "dev.antigravity.devdeck.claude-status", {}],
-  ["claude-usage", "dev.antigravity.devdeck.claude-usage", { metric: "context" }],
-  ["claude-overview", "dev.antigravity.devdeck.claude-overview", {}],
-  ["agy-status", "dev.antigravity.devdeck.agy-status", {}],
-  ["agy-needyou", "dev.antigravity.devdeck.agy-needyou", {}],
-  ["next-dev", "dev.antigravity.devdeck.next", { port: String(PORT) }],
-  ["back", "dev.antigravity.devdeck.back", {}],
-  ["plan", "dev.antigravity.devdeck.claude-usage", { metric: "plan" }],
-  ["plan-week", "dev.antigravity.devdeck.claude-usage", { metric: "plan", planWindow: "7d" }],
+  ["claude-status", "io.github.bilalfawadkhan.claude-dev-deck.claude-status", {}],
+  ["claude-usage", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { metric: "context" }],
+  ["claude-overview", "io.github.bilalfawadkhan.claude-dev-deck.claude-overview", {}],
+  ["agy-status", "io.github.bilalfawadkhan.claude-dev-deck.agy-status", {}],
+  ["agy-needyou", "io.github.bilalfawadkhan.claude-dev-deck.agy-needyou", {}],
+  ["next-dev", "io.github.bilalfawadkhan.claude-dev-deck.next", { port: String(PORT) }],
+  ["back", "io.github.bilalfawadkhan.claude-dev-deck.back", {}],
+  ["plan", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { metric: "plan" }],
+  ["plan-week", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { metric: "plan", planWindow: "7d" }],
   // Numbered keys: each stays on one session, counting from the oldest (s1, then s2).
-  ["status-1", "dev.antigravity.devdeck.claude-status", { session: "1" }],
-  ["status-2", "dev.antigravity.devdeck.claude-status", { session: "2" }],
-  ["needyou-1", "dev.antigravity.devdeck.claude-overview", { session: "1" }],
-  ["needyou-2", "dev.antigravity.devdeck.claude-overview", { session: "2" }],
-  ["context-2", "dev.antigravity.devdeck.claude-usage", { session: "2", metric: "context" }],
-  ["lines-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "lines" }],
-  ["mode-2", "dev.antigravity.devdeck.claude-usage", { session: "2", metric: "mode" }],
-  ["cost-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "cost" }],
-  ["status-3", "dev.antigravity.devdeck.claude-status", { session: "3" }],
-  ["tokens-1", "dev.antigravity.devdeck.claude-usage", { session: "1", metric: "tokens" }],
+  ["status-1", "io.github.bilalfawadkhan.claude-dev-deck.claude-status", { session: "1" }],
+  ["status-2", "io.github.bilalfawadkhan.claude-dev-deck.claude-status", { session: "2" }],
+  ["needyou-1", "io.github.bilalfawadkhan.claude-dev-deck.claude-overview", { session: "1" }],
+  ["needyou-2", "io.github.bilalfawadkhan.claude-dev-deck.claude-overview", { session: "2" }],
+  ["context-2", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { session: "2", metric: "context" }],
+  ["lines-1", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { session: "1", metric: "lines" }],
+  ["mode-2", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { session: "2", metric: "mode" }],
+  ["cost-1", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { session: "1", metric: "cost" }],
+  ["status-3", "io.github.bilalfawadkhan.claude-dev-deck.claude-status", { session: "3" }],
+  ["tokens-1", "io.github.bilalfawadkhan.claude-dev-deck.claude-usage", { session: "1", metric: "tokens" }],
 ];
 const key = (name) => keys.find((k) => k[0] === name);
 let sock;
@@ -129,6 +129,6 @@ wss.on("connection", async (ws) => {
   child.kill(); wss.close(); process.exit(0);
 });
 
-const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "dev.antigravity.devdeck", version: "0.1.1.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
-const child = spawn("node", [root + "/dev.antigravity.devdeck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "dev.antigravity.devdeck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/dev.antigravity.devdeck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, DEV_DECK_AGY_STATE_DIR: agyDir, DEV_DECK_NO_BROWSER: "1" }, stdio: ["ignore", "inherit", "inherit"] });
+const info = { application: { font: "", language: "en", platform: "linux", platformVersion: "1", version: "7.1.0.0" }, plugin: { uuid: "io.github.bilalfawadkhan.claude-dev-deck", version: "0.1.1.0" }, devicePixelRatio: 2, colors: {}, devices: [{ id: "dev1", name: "SD", size: { columns: 5, rows: 3 }, type: 0 }] };
+const child = spawn("node", [root + "/io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/bin/plugin.js", "-port", "28197", "-pluginUUID", "io.github.bilalfawadkhan.claude-dev-deck", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: root + "/io.github.bilalfawadkhan.claude-dev-deck.sdPlugin", env: { ...process.env, HOME: home, USERPROFILE: home, DEV_DECK_STATE_DIR: stateDir, DEV_DECK_AGY_STATE_DIR: agyDir, DEV_DECK_NO_BROWSER: "1" }, stdio: ["ignore", "inherit", "inherit"] });
 setTimeout(() => { console.log("timeout; events:", events); process.exit(1); }, 60000);

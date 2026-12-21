@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { describeTool, reduce, responseFor } from "../hooks/antigravity-hook.mjs";
-import { apply, GROUP, HOOK_EVENTS, isInstalled, withOurHooks } from "../hooks/install-antigravity-hooks.mjs";
+import { apply, GROUP, HOOK_EVENTS, isInstalled, LEGACY_GROUPS, withOurHooks, withoutOurHooks } from "../hooks/install-antigravity-hooks.mjs";
 import { effective, NEEDS_YOU_AFTER_MS, rank, STALE_WAITING_MS, STALE_WORKING_MS } from "../src/lib/antigravity-state.ts";
 
 const HOOK = path.resolve("hooks/antigravity-hook.mjs");
@@ -134,4 +134,14 @@ test("installer refuses a broken hooks.json and a node that cannot run the hook"
 	assert.throws(() => apply({ home, hookSource: HOOK, node: { program: "nonode", binary: path.join(home, "no-such-node") } }), /did not run correctly/);
 	assert.equal(fs.readFileSync(file, "utf8"), "{}");
 	assert.deepEqual(Object.keys(withOurHooks({ a: 1 }, "node", "/h/antigravity-hook.mjs")), ["a", GROUP]);
+});
+
+test("a hook group from the old plugin name is replaced, and still counts as installed", () => {
+	const old = { other: { Stop: [] }, [LEGACY_GROUPS[0]]: { Stop: [{ type: "command", command: "node \"/h/.gemini/streamdeck/antigravity-hook.mjs\" Stop" }] } };
+	assert.deepEqual(Object.keys(withOurHooks(old, "node", "/h/antigravity-hook.mjs")), ["other", GROUP]);
+	assert.deepEqual(withoutOurHooks(old), { other: { Stop: [] } });
+	const home = fs.mkdtempSync(path.join(os.tmpdir(), "devdeck-agy-legacy-"));
+	fs.mkdirSync(path.join(home, ".gemini", "config"), { recursive: true });
+	fs.writeFileSync(path.join(home, ".gemini", "config", "hooks.json"), JSON.stringify(old));
+	assert.equal(isInstalled(home), true);
 });

@@ -98,7 +98,7 @@ abstract class AntigravityKey<T extends FilterSettings> extends LiveAction<T> {
  * Live state of an Antigravity conversation: working, needs you (heuristic), done or error,
  * with the project and what the agent is doing. Press to cycle conversations.
  */
-@action({ UUID: "dev.antigravity.devdeck.agy-status" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.agy-status" })
 export class AntigravityStatusAction extends AntigravityKey<FilterSettings> {
 	private selected = new Map<string, string>();
 
@@ -144,7 +144,7 @@ export class AntigravityStatusAction extends AntigravityKey<FilterSettings> {
 }
 
 /** "Need you" counter: Antigravity conversations waiting for approval (heuristic) or stopped on an error. */
-@action({ UUID: "dev.antigravity.devdeck.agy-needyou" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.agy-needyou" })
 export class AntigravityNeedYouAction extends AntigravityKey<FilterSettings> {
 	protected view(_id: string, s: FilterSettings): KeyImage {
 		if (this.needsSetup()) return setupView();

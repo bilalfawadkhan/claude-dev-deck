@@ -1,12 +1,12 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-	"Name": "Antigravity Dev Deck",
+	"Name": "Claude Dev Deck",
 	"Version": "0.1.1.0",
-	"Author": "Antigravity Dev Deck contributors",
+	"Author": "Claude Dev Deck contributors",
 	"Actions": [
 		{
 			"Name": "Next.js Server",
-			"UUID": "dev.antigravity.devdeck.next",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.next",
 			"Icon": "imgs/actions/next-icon",
 			"Tooltip": "Shows whether a server answers on a port, and for how long. Press to open the site.",
 			"PropertyInspectorPath": "ui/next.html",
@@ -23,7 +23,7 @@
 		},
 		{
 			"Name": "Antigravity Status",
-			"UUID": "dev.antigravity.devdeck.agy-status",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.agy-status",
 			"Icon": "imgs/actions/agy-status-icon",
 			"Tooltip": "Live Antigravity agent state: working, needs you, done or error, with what it is doing. Press to cycle conversations.",
 			"PropertyInspectorPath": "ui/antigravity.html",
@@ -40,7 +40,7 @@
 		},
 		{
 			"Name": "Antigravity Need You",
-			"UUID": "dev.antigravity.devdeck.agy-needyou",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.agy-needyou",
 			"Icon": "imgs/actions/agy-needyou-icon",
 			"Tooltip": "How many Antigravity conversations need you right now. Turns amber above 0.",
 			"PropertyInspectorPath": "ui/antigravity.html",
@@ -57,7 +57,7 @@
 		},
 		{
 			"Name": "Claude Code Status",
-			"UUID": "dev.antigravity.devdeck.claude-status",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.claude-status",
 			"Icon": "imgs/actions/claude-status-icon",
 			"Tooltip": "Live Claude Code session state: working, waiting for you, idle or error. Set Session to 1 or 2 to keep the key on one session.",
 			"PropertyInspectorPath": "ui/claude-status.html",
@@ -74,7 +74,7 @@
 		},
 		{
 			"Name": "Claude Code Context",
-			"UUID": "dev.antigravity.devdeck.claude-usage",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.claude-usage",
 			"Icon": "imgs/actions/claude-usage-icon",
 			"Tooltip": "Context gauge, tokens, lines changed, mode, tool calls, session time or cost for a Claude Code session, or a 5-hour / weekly plan limit. Press to show the next one.",
 			"PropertyInspectorPath": "ui/claude-usage.html",
@@ -91,7 +91,7 @@
 		},
 		{
 			"Name": "Claude Code Need You",
-			"UUID": "dev.antigravity.devdeck.claude-overview",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.claude-overview",
 			"Icon": "imgs/actions/claude-overview-icon",
 			"Tooltip": "How many Claude Code sessions need you, or, with Session set to 1 or 2, whether that session needs you.",
 			"PropertyInspectorPath": "ui/claude-overview.html",
@@ -108,7 +108,7 @@
 		},
 		{
 			"Name": "Back",
-			"UUID": "dev.antigravity.devdeck.back",
+			"UUID": "io.github.bilalfawadkhan.claude-dev-deck.back",
 			"Icon": "imgs/actions/back-icon",
 			"Tooltip": "Returns to the profile you were on before.",
 			"Controllers": [
@@ -123,7 +123,7 @@
 			]
 		}
 	],
-	"Category": "Antigravity Dev Deck",
+	"Category": "Claude Dev Deck",
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
 	"Description": "Free, open source status deck: live Antigravity and Claude Code status, which session needs you, context and plan limit gauges, and Next.js server status on your keys.",
@@ -146,7 +146,7 @@
 		"Version": "24",
 		"Debug": "enabled"
 	},
-	"UUID": "dev.antigravity.devdeck",
+	"UUID": "io.github.bilalfawadkhan.claude-dev-deck",
 	"Profiles": [
 		{
 			"Name": "Dev Deck",

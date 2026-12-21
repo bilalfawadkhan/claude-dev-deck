@@ -9,7 +9,7 @@
  * Plain erasable TypeScript with no imports, so scripts and tests can import it directly.
  */
 
-const P = "dev.antigravity.devdeck";
+const P = "io.github.bilalfawadkhan.claude-dev-deck";
 
 export type PageId = "deck";
 

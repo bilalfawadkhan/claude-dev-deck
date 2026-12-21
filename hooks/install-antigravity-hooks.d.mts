@@ -1,4 +1,5 @@
 export declare const GROUP: string;
+export declare const LEGACY_GROUPS: string[];
 export declare const HOOK_MARKER: string;
 export declare const HOOK_EVENTS: string[];
 export declare function findNode(): { program: string; binary: string } | undefined;

@@ -33,7 +33,7 @@ function openUrl(url: string): void {
  * and for how long. It never starts or stops anything; a press opens the site.
  * One key per port, e.g. `next dev` on 3000 and a second key for another port.
  */
-@action({ UUID: "dev.antigravity.devdeck.next" })
+@action({ UUID: "io.github.bilalfawadkhan.claude-dev-deck.next" })
 export class NextAction extends LiveAction<Settings> {
 	/** Port -> when it started answering (undefined while down). */
 	private portUp = new Map<number, number | undefined>();

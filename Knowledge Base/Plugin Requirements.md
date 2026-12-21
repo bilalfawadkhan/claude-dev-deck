@@ -1,6 +1,6 @@
 # Plugin Requirements
 
-The requirements for Antigravity Dev Deck, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
+The requirements for Claude Dev Deck, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
 
 Last updated 2026-12-20, step 1 of the status-keys-only rework.
 
@@ -32,7 +32,7 @@ Last updated 2026-12-20, step 1 of the status-keys-only rework.
 | --- | --- |
 | `@elgato/streamdeck` 3.0.7, SDKVersion 3, Stream Deck 7.1+ | Done |
 | Node 24, ESM, TypeScript, rollup, `@elgato/cli` | Done |
-| Plugin UUID `dev.antigravity.devdeck` | Done |
+| Plugin UUID `io.github.bilalfawadkhan.claude-dev-deck` | Done |
 | Windows 10+ | Done. Installed and partly tested on a real Stream Deck |
 | macOS 12+ | **`[NEEDS CHECK]`** Code is written but has never run on a Mac |
 | Target device: 15-key Stream Deck (5x3) | Done. Confirmed: the device is a Stream Deck MK.2 (model `20GAA9902`) |
@@ -143,7 +143,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 
 ### Stream Deck actions (keys)
 
-| Action (UUID `dev.antigravity.devdeck.*`) | Class | What it does |
+| Action (UUID `io.github.bilalfawadkhan.claude-dev-deck.*`) | Class | What it does |
 | --- | --- | --- |
 | `agy-status` | `AntigravityStatusAction` | Live Antigravity status (working, needs you, done) per conversation; press goes to the next one |
 | `agy-needyou` | `AntigravityNeedYouAction` | Count of Antigravity conversations that need you |
@@ -187,8 +187,8 @@ Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Bundles the plugin into `dev.antigravity.devdeck.sdPlugin/bin` |
-| `npm run pack` | Build, regenerate profiles, validate, and write `dist/dev.antigravity.devdeck.streamDeckPlugin` |
+| `npm run build` | Bundles the plugin into `io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/bin` |
+| `npm run pack` | Build, regenerate profiles, validate, and write `dist/claude-dev-deck.streamDeckPlugin` |
 | `npm run profiles` | Writes `Dev Deck.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
 | `npm run images` | Regenerates the action and key PNGs from the renderer |
 | `npm test` | Unit tests (43) |

@@ -1,4 +1,4 @@
-# Antigravity Dev Deck
+# Claude Dev Deck
 
 Elgato Stream Deck plugin (TypeScript, `@elgato/streamdeck` 3.0.7, SDKVersion 3, Node 24, ESM, rollup).
 
@@ -6,12 +6,12 @@ Elgato Stream Deck plugin (TypeScript, `@elgato/streamdeck` 3.0.7, SDKVersion 3,
 
 ## Commands
 
-- `npm run build` bundles to `dev.antigravity.devdeck.sdPlugin/bin`.
-- `npm run watch` rebuilds and restarts the plugin in Stream Deck. Run `streamdeck link dev.antigravity.devdeck.sdPlugin` once first.
+- `npm run build` bundles to `io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/bin`.
+- `npm run watch` rebuilds and restarts the plugin in Stream Deck. Run `streamdeck link io.github.bilalfawadkhan.claude-dev-deck.sdPlugin` once first.
 - `npm run typecheck`, `npm test` (node:test, `test/*.test.mjs`).
 - `npm run build && npm run test:e2e` runs the plugin against a fake Stream Deck and saves key images to `test/out/`. Look at them after visual changes.
 - `npm run images` regenerates the PNGs in `imgs/` from the renderer.
-- `npm run pack` validates and builds `dist/*.streamDeckPlugin`.
+- `npm run pack` validates and builds `dist/claude-dev-deck.streamDeckPlugin`.
 
 ## Layout
 

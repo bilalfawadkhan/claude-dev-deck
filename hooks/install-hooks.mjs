@@ -1,4 +1,4 @@
-// Installs (or removes) the Antigravity Dev Deck hooks in ~/.claude/settings.json.
+// Installs (or removes) the Claude Dev Deck hooks in ~/.claude/settings.json.
 // Library used by the plugin's "Install hooks" key and by hooks/install.mjs (CLI).
 //
 // The hook script is copied to ~/.claude/streamdeck/claude-hook.mjs so the command

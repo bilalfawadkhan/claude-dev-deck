@@ -7,7 +7,7 @@ import url from "node:url";
 import fs from "node:fs";
 
 const isWatching = !!process.env.ROLLUP_WATCH;
-const sdPlugin = "dev.antigravity.devdeck.sdPlugin";
+const sdPlugin = "io.github.bilalfawadkhan.claude-dev-deck.sdPlugin";
 
 /**
  * @type {import('rollup').RollupOptions}
