@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Dev Deck: Claude Code hook.
+// Dev Deck for Claude Code: Claude Code hook.
 //
 // Claude Code runs this script on lifecycle events (see install-hooks.mjs) and passes
 // the event as JSON on stdin. We turn that into a tiny per-session status file that

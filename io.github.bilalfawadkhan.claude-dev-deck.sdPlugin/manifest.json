@@ -1,8 +1,8 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-	"Name": "Claude Dev Deck",
+	"Name": "Dev Deck for Claude Code",
 	"Version": "0.1.1.0",
-	"Author": "Claude Dev Deck contributors",
+	"Author": "Dev Deck for Claude Code contributors",
 	"Actions": [
 		{
 			"Name": "Next.js Server",
@@ -123,7 +123,7 @@
 			]
 		}
 	],
-	"Category": "Claude Dev Deck",
+	"Category": "Dev Deck for Claude Code",
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
 	"Description": "Free, open source status deck: live Antigravity and Claude Code status, which session needs you, context and plan limit gauges, and Next.js server status on your keys.",

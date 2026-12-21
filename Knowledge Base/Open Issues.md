@@ -1,8 +1,8 @@
 # Open Issues
 
-Problems and unknowns in Claude Dev Deck that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
+Problems and unknowns in Dev Deck for Claude Code that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
-Last updated 2026-12-21, marketplace gallery images.
+Last updated 2026-12-21, renamed to Dev Deck for Claude Code.
 
 > On 2026-12-20 every key that sent keystrokes or ran commands was removed. Issues that only concerned those keys are marked **Removed** below and kept for the record.
 
@@ -136,6 +136,12 @@ The Next.js key only checks that the port answers. Any other server on that port
 The plugin ID changed from `dev.antigravity.devdeck` to `io.github.bilalfawadkhan.claude-dev-deck` (reverse of a domain the owner controls, as Stream Deck asks), the display name to **Claude Dev Deck**, and the install file to `dist/claude-dev-deck.streamDeckPlugin` (`npm run pack` renames the file Stream Deck writes). Stream Deck sees a new plugin: uninstall **Antigravity Dev Deck**, delete its Dev Deck profile, then install the new file and let it add the new profile. Keys don't carry over.
 
 The hook files and their paths are unchanged, so Claude Code's settings need nothing. The Antigravity hook group in `~/.gemini/config/hooks.json` is now `claude-dev-deck`; an existing `antigravity-dev-deck` group still counts as installed and keeps working, and is replaced the next time the hooks are installed.
+
+### 23. Display name is now Dev Deck for Claude Code (2026-12-21)
+
+The display name changed from **Claude Dev Deck** to **Dev Deck for Claude Code**, so it reads as a tool for Claude Code and not as an Anthropic product. Elgato's product guidelines bar names that infringe trademarks. The README now says the project is independent and not endorsed by Anthropic or Elgato. The manifest `Name` and `Category`, the profile, the gallery images and the docs were updated.
+
+The plugin UUID (`io.github.bilalfawadkhan.claude-dev-deck`) and the install file name (`claude-dev-deck.streamDeckPlugin`) are unchanged, so no reinstall is needed. Elgato says UUIDs must not change after publishing, so if `claude` should come out of the UUID, it must happen before the first Marketplace upload, and it needs a clean reinstall like issue 22.
 
 ## Housekeeping
 

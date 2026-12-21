@@ -107,7 +107,7 @@ ul.pts li i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:10px}
 `;
 
 function brand(pos) {
-	return `<div class="brand" style="${pos}"><b>Claude Dev Deck</b><span>· Free &amp; open source · Stream Deck plugin</span></div>`;
+	return `<div class="brand" style="${pos}"><b>Dev Deck for Claude Code</b><span>· Free &amp; open source · Stream Deck plugin</span></div>`;
 }
 
 function page(body, extraCss = "") {

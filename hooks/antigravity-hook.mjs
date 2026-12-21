@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Dev Deck: Antigravity hook.
+// Dev Deck for Claude Code: Antigravity hook.
 //
 // Antigravity (desktop app, IDE and agy CLI) runs this script on agent events (see
 // install-antigravity-hooks.mjs). The event name is passed as the first argument, because

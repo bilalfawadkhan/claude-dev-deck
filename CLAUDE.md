@@ -1,4 +1,4 @@
-# Claude Dev Deck
+# Dev Deck for Claude Code
 
 Elgato Stream Deck plugin (TypeScript, `@elgato/streamdeck` 3.0.7, SDKVersion 3, Node 24, ESM, rollup).
 

@@ -1,6 +1,8 @@
-# Claude Dev Deck
+# Dev Deck for Claude Code
 
 A free, open source (MIT) Elgato Stream Deck plugin for developers who use Antigravity, Claude Code and Next.js. It is a status deck: see at a glance which agent is working, which Claude Code session is waiting for you, how full each context window is, how much of your plan you have used, and whether your dev servers are up.
+
+*Dev Deck for Claude Code is an independent project. It is not made, endorsed or supported by Anthropic or Elgato. Claude and Claude Code are trademarks of Anthropic.*
 
 ![The Dev Deck profile](docs/profile-preview.png)
 

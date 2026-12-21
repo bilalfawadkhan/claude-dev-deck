@@ -1,4 +1,4 @@
-// Installs (or removes) the Claude Dev Deck hooks in ~/.gemini/config/hooks.json, the
+// Installs (or removes) the Dev Deck for Claude Code hooks in ~/.gemini/config/hooks.json, the
 // user-global hooks file that the Antigravity desktop app, IDE and agy CLI all read.
 // Library used by the plugin's Antigravity keys and by hooks/install.mjs (CLI).
 //
