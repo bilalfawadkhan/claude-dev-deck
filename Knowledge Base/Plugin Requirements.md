@@ -82,7 +82,7 @@ One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the fou
 | `hooks/claude-hook.mjs` installed into `~/.claude/settings.json`, merged, with a backup | Done. Installed on the real machine |
 | Writes `~/.claude/streamdeck/sessions/<id>.json`, watched by `claude-monitor.ts` | Done |
 | Token and context numbers from the transcript JSONL | Done |
-| Status line saves per session: exact context use, lines added and removed, cost (`~/.claude/streamdeck/context/<session_id>.json`) | Done (lines and cost added in step 3). **`[NEEDS CHECK]`** on the device |
+| Status line saves per session: exact context use, lines added and removed, cost (`~/.claude/streamdeck/context/<session_id>.json`) | Done (lines and cost added in step 3). Confirmed on the device (2026-12-21) |
 | Permission mode from the hook (`permission_mode`) for the Mode key; Bypass shows red | Done |
 | Hook is silent and always exits 0 | Done |
 | Plugin updates reach the installed hook copies: at load, copies in `~/.claude/streamdeck/` and `~/.gemini/streamdeck/` that differ from the plugin's own are replaced; config files are not touched | Done (2026-12-21) |
