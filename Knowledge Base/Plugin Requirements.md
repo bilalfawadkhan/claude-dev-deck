@@ -193,6 +193,6 @@ Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts
 | `npm run profiles` | Writes `Dev Deck.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
 | `npm run images` | Regenerates the action and key PNGs from the renderer |
 | `npm run marketing` | Rebuilds the five gallery images in `Publication Folder/` (`scripts/make-marketing.mjs`) |
-| `npm test` | Unit tests (43) |
+| `npm test` | Unit tests (46) |
 | `npm run test:e2e` | Runs the built plugin against a fake Stream Deck and saves every key image to `test/out/` |
 | `npm run hooks:install` / `hooks:uninstall` | Installs or removes the Claude Code and Antigravity hooks |
