@@ -1,12 +1,22 @@
 # Dev Deck for Claude Code
 
+![Dev Deck for Claude Code on a Stream Deck MK.2](Publication/13-desk-name-front.png)
+
+![The Dev Deck Outlined profile, with each product's keys in its own outlined section](Publication/14-live-status-outlined.png)
+
+*The **Dev Deck Outlined** profile. Each product's keys share one outline: Antigravity in its logo colours, the Next.js dev servers in green and Claude Code in coral. Claude Code session 1 (`shop-api`) is working, session 2 (`web-app`) is waiting for you to approve a Bash command, the dev server on :3000 has been up for 12 minutes, and 72% of the 5-hour plan limit is used.*
+
+![An amber key shows the moment an agent needs you](Publication/2-needs-you.png)
+
+![When a session is done: lines changed, session cost and plan limits](Publication/3-session-wrap-up.png)
+
+![Quick guide 1 of 2: the Dev Deck profile, key by key](Publication/4-guide-every-key.png)
+
+![Quick guide 2 of 2: what each key can show](Publication/5-guide-key-states.png)
+
 A free, open source (MIT) Elgato Stream Deck plugin for developers who use Antigravity, Claude Code and Next.js. It is a status deck: see at a glance which agent is working, which Claude Code session is waiting for you, how full each context window is, how much of your plan you have used, and whether your dev servers are up.
 
 *Dev Deck for Claude Code is an independent project. It is not made, endorsed or supported by Anthropic or Elgato. Claude and Claude Code are trademarks of Anthropic.*
-
-![The Dev Deck profile](docs/profile-preview.png)
-
-*The Dev Deck profile with two Claude Code sessions: session 1 (`shop-api`) is working and session 2 (`web-app`) is waiting for you to approve a Bash command. The Tokens 2 key has been pressed over to Lines changed.*
 
 ## Install
 
