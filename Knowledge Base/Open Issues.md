@@ -2,7 +2,7 @@
 
 Problems and unknowns in Dev Deck for Claude Code that are not solved yet. Requirements and what is built are in [Plugin Requirements](Plugin%20Requirements.md).
 
-Last updated 2026-12-21, manifest Author and LICENSE copyright set to Bilal Fawad Khan.
+Last updated 2026-12-22, README images from `Publication/`.
 
 > On 2026-12-20 every key that sent keystrokes or ran commands was removed. Issues that only concerned those keys are marked **Removed** below and kept for the record.
 
@@ -145,9 +145,20 @@ The manifest `Author` and the LICENSE copyright are now **Bilal Fawad Khan**, to
 
 The plugin UUID (`io.github.bilalfawadkhan.claude-dev-deck`) and the install file name (`claude-dev-deck.streamDeckPlugin`) are unchanged, so no reinstall is needed. Elgato says UUIDs must not change after publishing, so if `claude` should come out of the UUID, it must happen before the first Marketplace upload, and it needs a clean reinstall like issue 22.
 
+### 24. Section outlines not checked on the device (2026-12-21)
+
+The **Dev Deck Outlined** profile draws one outline around each product's keys. Each key is its own screen, so each draws its own piece; the gaps between the buttons break the line, and the device's rounded key corners may clip the line near each corner. Checked only in a browser and in the e2e harness. Also check on the device:
+
+- that the line is thick enough to read and sits clear of the key edge (inset 7 px, 4 px wide, in `sectionOutline`),
+- that the Section outline dropdown, which uses `<optgroup>`, shows its groups in the Stream Deck settings panel,
+- that installing still opens **Dev Deck**, not Dev Deck Outlined.
+
+A key moved in the profile keeps its old outline piece until its Section outline setting is changed. `14-live-status-outlined.png` shows the outlined profile (image 1's situation, with labels for Home, Antigravity, Next.js, Claude session 1, Claude session 2 and Plan limits); its section places are copied from `OUTLINE_SECTIONS` in `src/lib/profiles.ts` into `scripts/make-marketing.mjs`, so change both together.
+
 ## Housekeeping
 
 - `npm run images` changes `imgs/plugin/marketplace@2x.png` slightly on every run; it is reverted before each commit.
 - On 2026-12-20 one `npm test` run, straight after typecheck, had 1 failure that did not repeat in 10 later runs. The name was not captured. The likely suspects are the two timing tests: `next.test.mjs` (a server on a random port must start within 4 s) and the Antigravity hook's 5 s answer test. If it happens again, note which one.
 - The profile file embeds the plugin version, so it changes whenever the version does.
-- The marketplace gallery images in `Publication Folder/` (`npm run marketing`) are 1920x960, the size assumed for the Elgato Marketplace gallery. Check it in the Maker Console before uploading. They use made-up example data (folders `shop-api`, `web-app`, `landing`), and must be rebuilt after any change to the key art or the profile layout.
+- The README (2026-12-22) opens with gallery images from `Publication/`: the cover `13-desk-name-front.png`, then `14-live-status-outlined.png` with its description, `2-needs-you.png`, `3-session-wrap-up.png`, `4-guide-every-key.png` and `5-guide-key-states.png`. All of `Publication/` is committed. `7-desk-setup.png`, `9-desk-setup-on-table.png` and `10-desk-name-on-table.png` were removed from the folder on 2026-12-22, but `npm run marketing` still writes them; delete them again after a rebuild, or drop them from the script. Rebuilding them with `npm run marketing` changes the README pictures, so commit them again after a rebuild. `docs/profile-preview.png` is no longer in the README but SPEC.md still points to it.
+- The marketplace gallery images in `Publication/` (`npm run marketing`) are 1920x960, the size assumed for the Elgato Marketplace gallery. Check it in the Maker Console before uploading. They use made-up example data (folders `shop-api`, `web-app`, `landing`), and must be rebuilt after any change to the key art or the profile layout. `6-stream-deck-mk2.png`, `7-desk-setup.png` and `8-desk-name.png` use a Stream Deck MK.2 product photo (`docs/design/mk2.webp`, supplied 2026-12-21) with our 15 key images laid onto its keys in the photo's perspective (`scripts/make-mk2-cutout.mjs`). That photo is only 318x284, so the enlarged device looks soft. `11-stream-deck-mk2-front.png`, `12-desk-setup-front.png` and `13-desk-name-front.png` use a sharp straight-on 2000x2000 photo (`docs/design/mk2-straight.png`, supplied 2026-12-21) instead; pick one set for the gallery (Marketplace takes 3 to 10 items). Confirm the photo's source allows Marketplace use. 7 and 8 put the device on a lamp-lit desk; 9 and 10 are the same scenes with the device standing on the desk (contact and cast shadows traced from the photo's bottom edge), and replace 7 and 8 if preferred; 7 also shows a monitor with an Antigravity-style editor and Claude Code in its terminal, drawn by hand (no logos). Check Elgato's Marketplace guidelines on showing other products' interfaces before uploading.

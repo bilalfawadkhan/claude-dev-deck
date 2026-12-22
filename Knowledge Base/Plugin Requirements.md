@@ -2,7 +2,7 @@
 
 The requirements for Dev Deck for Claude Code, taken from `SPEC.md`, with where each one stands, followed by every function built so far. Open problems are tracked in [Open Issues](Open%20Issues.md).
 
-Last updated 2026-12-21, manifest Author and LICENSE copyright set to Bilal Fawad Khan.
+Last updated 2026-12-22, README images from `Publication/`.
 
 > **Status-keys-only rework (2026-12-20).** The deck now only shows status. Every key that sent keystrokes or ran commands is removed: Git, Package Script, Run Command, Antigravity Shortcut, Antigravity Quota, Claude Code Key and Show More. The Next.js key is now a server status key (port up or down, uptime; a press opens the site). The four profiles are replaced by one, **Dev Deck**. Rows below about removed keys are marked **`[REMOVED]`**. Old images are in `archive/`. Plan: step 1 removal (done), step 2 Back to the previous profile (done early, in step 1), step 3 per-session Claude keys (done), step 4 single profile (done early, in step 1), step 5 docs (done), then version 0.1.1 (done).
 
@@ -46,7 +46,9 @@ Last updated 2026-12-21, manifest Author and LICENSE copyright set to Bilal Fawa
 | Unique gradient ids per SVG | Done |
 | Colours: Claude coral `#e8875f`, Antigravity blue `#3186FF` with light blue edge, Needs-you amber `#f5b041`, Dev keys neutral/cool | Done |
 | `npm run images` builds the static PNGs from the same renderer | Done |
-| Marketplace gallery images (3 profile variations and 2 labelled key guides, 1920x960) in `Publication Folder/`, drawn with the same renderer | Done (2026-12-21) |
+| README opens with a cover image and five gallery images from `Publication/` (2026-12-22) | Done |
+| Section outlines: each product's keys share one rounded outline (Claude coral, Antigravity a smooth sweep through its four logo colours, Next.js green `#22c55e` with a green switch; Back none). Each key draws its piece from its `section` setting. Approved 2026-12-21 | Done: `section` in `render.ts` (`SECTIONS`, `SECTION_COLORS`), passed by `live-action.ts`, Section outline setting on every settings page. **`[NEEDS CHECK]`** on the device |
+| Marketplace gallery images (3 profile variations, 2 labelled key guides, a Stream Deck MK.2 product-photo mockup and 2 lamp-lit desk scenes, one with a monitor showing Claude Code in Antigravity's terminal and one with the plugin name, plus the same two with the device standing on the desk, and 3 more (hero and both desk scenes) from a straight-on 2000x2000 MK.2 photo, plus image 1 again in the Dev Deck Outlined profile with each section labelled, 1920x960) in `Publication/`, drawn with the same renderer | Done (2026-12-21; MK.2 mockup and desk scenes added 2026-12-21; outlined image 14 added 2026-12-22) |
 | Key types: live status, toggle, gauge, counter, back, glyph (shortcut and folder removed 2026-12-20) | Done |
 | Lines changed key: "split halves" design, green top half (+added), red bottom half (−removed), folder name in a coral pill. Approved 2026-12-20; design files in `docs/design/lines-changed/` | Done (step 3): `kind: "lines"` in `render.ts` |
 | Gauge fills the key; name, percentage and reset time or amount inside the ring | Done. Percentage made smaller and the detail line larger on request (2026-12-08) |
@@ -54,7 +56,7 @@ Last updated 2026-12-21, manifest Author and LICENSE copyright set to Bilal Fawa
 
 ## 4. Profile and layout
 
-One profile, **Dev Deck**, 3 rows of 5 (`src/lib/profiles.ts`). Replaced the four profiles (Overview, Antigravity, Claude Code, Next.js) on 2026-12-20.
+Two profiles with the same keys, 3 rows of 5 (`src/lib/profiles.ts`): **Dev Deck** (no outlines; replaced the four profiles Overview, Antigravity, Claude Code, Next.js on 2026-12-20) and **Dev Deck Outlined** (2026-12-21, section outlines; `DontAutoSwitchWhenInstalled`, so installing still opens Dev Deck).
 
 | | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
@@ -173,13 +175,13 @@ Shared base: `LiveAction` (redraws only when the image changes). `CommandKey` an
 
 | Module | Functions |
 | --- | --- |
-| `render.ts` | `renderKey`, `renderKeySvg`, `bezel`, `gaugeColor`, `statusColor`, `shortCount`, the `lines` key kind, plus the colour tables (`ICONS` removed with the shortcut keys) |
+| `render.ts` | `renderKey`, `renderKeySvg`, `bezel`, `gaugeColor`, `statusColor`, `shortCount`, the `lines` key kind, section outlines (`SECTIONS`, `SECTION_COLORS`, `sectionOutline`, the `nextjs` family), plus the colour tables (`ICONS` removed with the shortcut keys) |
 | `claude-monitor.ts` | `ClaudeMonitor` (watches session files and `plan.json`), `applyTranscriptLines` (token and context counts), `rankSessions`, `slotOrder` (sessions oldest first, for numbered keys), `currentWindow` (treats a passed reset as 0%), `untilReset` |
 | `antigravity-monitor.ts` | `AntigravityMonitor` (watches Antigravity session files) |
 | `antigravity-state.ts` | `effective` (needs-you and staleness rules), `rank`, `folderOf`, timing constants |
 | `port.ts` | `isListening` |
 | `project.ts` | `antigravityStateDir`, `claudeStateDir` |
-| `profiles.ts` | `LAYOUTS`, `PROFILE_NAMES`, `PAGE_IDS` |
+| `profiles.ts` | `LAYOUTS`, `PROFILE_NAMES`, `PAGE_IDS` (`deck`, `outlined`) |
 | `shell.ts` | `formatDuration`, `formatElapsed`, `formatCount`, `formatCost` |
 
 Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts`, `next-commands.ts`, and the command and port-freeing helpers in `shell.ts`, `port.ts` and `project.ts`.
@@ -190,9 +192,10 @@ Removed 2026-12-20: `antigravity-shortcuts.ts`, `claude-keys.ts`, `keystrokes.ts
 | --- | --- |
 | `npm run build` | Bundles the plugin into `io.github.bilalfawadkhan.claude-dev-deck.sdPlugin/bin` |
 | `npm run pack` | Build, regenerate profiles, validate, and write `dist/claude-dev-deck.streamDeckPlugin` |
-| `npm run profiles` | Writes `Dev Deck.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
+| `npm run profiles` | Writes `Dev Deck.streamDeckProfile` and `Dev Deck Outlined.streamDeckProfile` (`scripts/make-profiles.mjs`: `profileEntries`, `zip`) |
 | `npm run images` | Regenerates the action and key PNGs from the renderer |
-| `npm run marketing` | Rebuilds the five gallery images in `Publication Folder/` (`scripts/make-marketing.mjs`) |
-| `npm test` | Unit tests (46) |
+| `node scripts/make-mk2-cutout.mjs [photo] [out-stem]` | Cuts the white background out of an MK.2 photo and fits the key grid, writing `<out-stem>-cutout.png` and `<out-stem>-keys.json`. Defaults to `docs/design/mk2.webp` (3/4 view); also run with `docs/design/mk2-straight.png docs/design/mk2-straight` (straight-on) (key grid fit and the device's ground contour, used for desk shadows) for `npm run marketing`. Run again only if the photo changes |
+| `npm run marketing` | Rebuilds the fourteen gallery images in `Publication/` (`scripts/make-marketing.mjs`) |
+| `npm test` | Unit tests (49) |
 | `npm run test:e2e` | Runs the built plugin against a fake Stream Deck and saves every key image to `test/out/` |
 | `npm run hooks:install` / `hooks:uninstall` | Installs or removes the Claude Code and Antigravity hooks |
